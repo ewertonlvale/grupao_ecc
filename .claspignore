@@ -13,3 +13,6 @@ favicon.ico
 favicon.png
 logo_ecc.png
 .git/**
+
+# Formulário na Vercel (não vai para o Apps Script)
+cadastro-vercel/**

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1F4D36">
+  <title>Ficha cadastral do ECC</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/600.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topo">
+    <img src="logo.png" alt="" class="topo-logo" width="44" height="44">
+    <div>
+      <p class="topo-titulo">Ficha cadastral</p>
+      <p class="topo-sub">ECC da Paróquia N. Sra. da Conceição Aparecida</p>
+    </div>
+  </header>
+
+  <div class="progresso" aria-hidden="true"><div class="progresso-barra" id="barra"></div></div>
+
+  <main class="pagina">
+    <p class="etapa-contador" id="contador" aria-live="polite"></p>
+
+    <div class="aviso aviso-erro" id="erroGeral" role="alert" hidden></div>
+
+    <form id="ficha" novalidate autocomplete="on">
+      <!-- isca para robôs -->
+      <div class="isca" aria-hidden="true">
+        <label>Site <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <!-- 1. MARIDO -->
+      <section class="etapa" data-etapa="marido" data-titulo="Marido">
+        <h1>Dados do marido</h1>
+        <div class="campo">
+          <label for="marido_nome">Nome completo</label>
+          <input id="marido_nome" name="marido_nome" type="text" autocomplete="off" required maxlength="120" autocapitalize="words">
+        </div>
+        <div class="campo">
+          <label for="marido_nome_usual">Como gosta de ser chamado</label>
+          <input id="marido_nome_usual" name="marido_nome_usual" type="text" required maxlength="60" autocapitalize="words">
+        </div>
+        <div class="linha">
+          <div class="campo">
+            <label for="marido_data_nascimento">Nascimento</label>
+            <input id="marido_data_nascimento" name="marido_data_nascimento" type="text" class="js-data" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" required>
+          </div>
+          <div class="campo">
+            <label for="marido_telefone">Celular <span class="opcional">(opcional)</span></label>
+            <input id="marido_telefone" name="marido_telefone" type="tel" class="js-telefone" inputmode="tel" placeholder="(85) 90000-0000" maxlength="16">
+          </div>
+        </div>
+        <fieldset class="grupo">
+          <legend>Sacramentos que já recebeu</legend>
+          <div class="marcadores">
+            <label class="marcador"><input type="checkbox" name="marido_batizado"><span>Batismo</span></label>
+            <label class="marcador"><input type="checkbox" name="marido_primeira_eucaristia"><span>Primeira Eucaristia</span></label>
+            <label class="marcador"><input type="checkbox" name="marido_crismado"><span>Crisma</span></label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- 2. ESPOSA -->
+      <section class="etapa" data-etapa="esposa" data-titulo="Esposa" hidden>
+        <h1>Dados da esposa</h1>
+        <div class="campo">
+          <label for="esposa_nome">Nome completo</label>
+          <input id="esposa_nome" name="esposa_nome" type="text" autocomplete="off" required maxlength="120" autocapitalize="words">
+        </div>
+        <div class="campo">
+          <label for="esposa_nome_usual">Como gosta de ser chamada</label>
+          <input id="esposa_nome_usual" name="esposa_nome_usual" type="text" required maxlength="60" autocapitalize="words">
+        </div>
+        <div class="linha">
+          <div class="campo">
+            <label for="esposa_data_nascimento">Nascimento</label>
+            <input id="esposa_data_nascimento" name="esposa_data_nascimento" type="text" class="js-data" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10" required>
+          </div>
+          <div class="campo">
+            <label for="esposa_telefone">Celular <span class="opcional">(opcional)</span></label>
+            <input id="esposa_telefone" name="esposa_telefone" type="tel" class="js-telefone" inputmode="tel" placeholder="(85) 90000-0000" maxlength="16">
+          </div>
+        </div>
+        <fieldset class="grupo">
+          <legend>Sacramentos que já recebeu</legend>
+          <div class="marcadores">
+            <label class="marcador"><input type="checkbox" name="esposa_batizado"><span>Batismo</span></label>
+            <label class="marcador"><input type="checkbox" name="esposa_primeira_eucaristia"><span>Primeira Eucaristia</span></label>
+            <label class="marcador"><input type="checkbox" name="esposa_crismado"><span>Crisma</span></label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- 3. ENDEREÇO -->
+      <section class="etapa" data-etapa="endereco" data-titulo="Endereço" hidden>
+        <h1>Onde vocês moram</h1>
+        <div class="linha linha-rua">
+          <div class="campo">
+            <label for="rua">Rua</label>
+            <input id="rua" name="rua" type="text" required maxlength="150" autocomplete="address-line1">
+          </div>
+          <div class="campo">
+            <label for="numero">Número</label>
+            <input id="numero" name="numero" type="text" required maxlength="20" inputmode="text">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="bairro">Bairro</label>
+          <input id="bairro" name="bairro" type="text" required maxlength="80">
+        </div>
+        <div class="campo">
+          <label for="referencia">Ponto de referência <span class="opcional">(opcional)</span></label>
+          <input id="referencia" name="referencia" type="text" maxlength="200">
+        </div>
+        <div class="campo">
+          <label for="comunidade">Comunidade</label>
+          <select id="comunidade" name="comunidade" required>
+            <option value="">Carregando…</option>
+          </select>
+          <p class="dica">A comunidade da paróquia onde vocês participam ou da qual estão mais perto.</p>
+        </div>
+      </section>
+
+      <!-- 4. CASAMENTO E ECC -->
+      <section class="etapa" data-etapa="ecc" data-titulo="Casamento e ECC" hidden>
+        <h1>Casamento e caminhada no ECC</h1>
+
+        <fieldset class="grupo">
+          <legend>São casados na Igreja Católica?</legend>
+          <div class="escolha">
+            <label><input type="radio" name="casamento_religioso" value="true"><span>Sim</span></label>
+            <label><input type="radio" name="casamento_religioso" value="false" checked><span>Não</span></label>
+          </div>
+          <div class="campo condicional" data-se="casamento_religioso=true">
+            <label for="data_casamento">Data do casamento <span class="opcional">(opcional)</span></label>
+            <input id="data_casamento" name="data_casamento" type="text" class="js-data" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10">
+          </div>
+        </fieldset>
+
+        <fieldset class="grupo">
+          <legend>Já fizeram a 2ª etapa?</legend>
+          <div class="escolha">
+            <label><input type="radio" name="fez_etapa_2" value="true"><span>Sim</span></label>
+            <label><input type="radio" name="fez_etapa_2" value="false" checked><span>Não</span></label>
+          </div>
+          <div class="campo condicional" data-se="fez_etapa_2=true">
+            <label for="encontro_2_etapa">Qual encontro? <span class="opcional">(opcional)</span></label>
+            <input id="encontro_2_etapa" name="encontro_2_etapa" type="text" maxlength="60" placeholder="Ex.: 23º Encontro">
+          </div>
+        </fieldset>
+
+        <fieldset class="grupo">
+          <legend>Já fizeram a 3ª etapa?</legend>
+          <div class="escolha">
+            <label><input type="radio" name="fez_etapa_3" value="true"><span>Sim</span></label>
+            <label><input type="radio" name="fez_etapa_3" value="false" checked><span>Não</span></label>
+          </div>
+          <div class="campo condicional" data-se="fez_etapa_3=true">
+            <label for="encontro_3_etapa">Qual encontro? <span class="opcional">(opcional)</span></label>
+            <input id="encontro_3_etapa" name="encontro_3_etapa" type="text" maxlength="60" placeholder="Ex.: 23º Encontro">
+          </div>
+        </fieldset>
+
+        <fieldset class="grupo">
+          <legend>O círculo de vocês ainda se reúne? <span class="opcional">(opcional)</span></legend>
+          <div class="escolha">
+            <label><input type="radio" name="circulo_ativo" value="Sim"><span>Sim</span></label>
+            <label><input type="radio" name="circulo_ativo" value="Não"><span>Não</span></label>
+          </div>
+        </fieldset>
+
+        <div class="campo">
+          <label for="temario">Temário do círculo <span class="opcional">(opcional)</span></label>
+          <select id="temario" name="temario">
+            <option value="">Não sei ou não se aplica</option>
+            <option value="1° Temário">1º Temário</option>
+            <option value="2° Temário">2º Temário</option>
+            <option value="3° Temário">3º Temário</option>
+            <option value="4° Temário">4º Temário</option>
+          </select>
+          <p class="dica">O temário atual, ou aquele em que o círculo parou de se reunir.</p>
+        </div>
+      </section>
+
+      <!-- 5. HABILIDADES E PASTORAIS -->
+      <section class="etapa" data-etapa="servir" data-titulo="Habilidades e pastorais" hidden>
+        <h1>Como vocês podem servir</h1>
+        <fieldset class="grupo">
+          <legend>Habilidades do casal <span class="opcional">(opcional)</span></legend>
+          <p class="dica">Marque o que vocês sabem fazer e podem oferecer nas atividades do ECC.</p>
+          <div class="fichas" id="habilidades"><p class="carregando">Carregando…</p></div>
+        </fieldset>
+        <fieldset class="grupo">
+          <legend>Pastorais e grupos <span class="opcional">(opcional)</span></legend>
+          <p class="dica">Onde vocês já atuam ou gostariam de atuar.</p>
+          <div class="fichas" id="pastorais"><p class="carregando">Carregando…</p></div>
+        </fieldset>
+      </section>
+
+      <!-- 6. FOTO -->
+      <section class="etapa" data-etapa="foto" data-titulo="Foto do casal" hidden>
+        <h1>Foto do casal</h1>
+        <p class="texto">Uma foto de vocês dois juntos, com o rosto bem visível. Ela ajuda a equipe a reconhecer cada casal. <span class="opcional">(opcional)</span></p>
+
+        <div class="moldura" id="moldura">
+          <img id="fotoPreview" alt="Foto escolhida do casal" hidden>
+          <p class="moldura-vazia" id="molduraVazia">Nenhuma foto escolhida</p>
+        </div>
+        <p class="status-foto" id="statusFoto" aria-live="polite"></p>
+
+        <input type="file" id="fotoCamera" accept="image/*" capture="user" hidden>
+        <input type="file" id="fotoGaleria" accept="image/*,.heic,.heif" hidden>
+        <div class="botoes-foto">
+          <button type="button" class="botao botao-contorno" data-abrir="fotoCamera">Tirar foto</button>
+          <button type="button" class="botao botao-contorno" data-abrir="fotoGaleria">Escolher da galeria</button>
+        </div>
+        <button type="button" class="link-remover" id="removerFoto" hidden>Remover foto</button>
+      </section>
+
+      <!-- 7. REVISÃO -->
+      <section class="etapa" data-etapa="revisao" data-titulo="Revisar e enviar" hidden>
+        <h1>Confira antes de enviar</h1>
+        <div id="resumo" class="resumo"></div>
+      </section>
+    </form>
+
+    <!-- SUCESSO -->
+    <section class="concluido" id="concluido" hidden tabindex="-1">
+      <h1>Ficha enviada</h1>
+      <p class="texto" id="concluidoTexto">Obrigado! Os dados de vocês já chegaram à equipe do ECC.</p>
+      <p class="aviso" id="concluidoAviso" hidden></p>
+      <p class="texto">Se lembrarem de algo depois, é só enviar uma nova ficha.</p>
+      <button type="button" class="botao botao-principal" id="novaFicha">Enviar outra ficha</button>
+    </section>
+  </main>
+
+  <nav class="rodape-nav" id="nav">
+    <button type="button" class="botao botao-voltar" id="voltar">Voltar</button>
+    <button type="button" class="botao botao-principal" id="avancar">Continuar</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

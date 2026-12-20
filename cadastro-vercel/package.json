@@ -1,0 +1,13 @@
+{
+  "name": "ecc-cadastro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Formulário externo de atualização cadastral do ECC (Vercel + Odoo + Google Drive)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "teste": "node scripts/teste-local.mjs"
+  }
+}
