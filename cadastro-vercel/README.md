@@ -6,6 +6,9 @@ Substitui o fluxo GitHub Pages → iframe do Apps Script → Odoo por:
 ```
 Navegador ──► /api/opcoes   ──► Odoo (comunidades, habilidades, pastorais)
           └─► /api/cadastro ──► Google Drive (foto) ──► Odoo (x_ficha_cadastral)
+
+arte.html ──► /api/arte        ──► Odoo (aniversariantes pelo token, modelos de arte)
+          └─► /api/arte_imagem ──► Odoo (fundo do modelo) / Google Drive (foto do casal)
 ```
 
 Grava **os mesmos campos `x_studio_*`** que o Apps Script grava hoje, então nada muda no Odoo.
@@ -23,6 +26,29 @@ cadastro-vercel/
 ```
 
 Sem dependências npm: só Node 20+ e `fetch`.
+
+## Arte de aniversário (`arte.html`)
+
+Página que monta a arte dos aniversariantes do dia: fundo fixo do modelo + foto do casal + nome.
+
+1. No Odoo, em **ECC → Aniversários**, abra o aniversariante (ou marque vários na lista) e use
+   **Ações → Gerar arte de aniversário**. A ação grava um token aleatório com validade de 30 min
+   nos encontristas (`x_studio_token_arte` / `x_studio_token_arte_expira`) e abre
+   `arte.html?t=TOKEN`.
+2. A página busca em `/api/arte` os aniversariantes daquele token, o nome do cônjuge (pelo casal)
+   e os modelos ativos de **ECC → Cadastro → Modelos de Arte** (`x_modelo_arte`).
+3. As imagens vêm de `/api/arte_imagem`: o fundo sai do Odoo e a foto do casal é baixada do Drive
+   pelo servidor. Assim ficam no mesmo domínio e o navegador consegue gerar o PNG.
+4. O usuário escolhe o modelo, ajusta a foto (arrastar e zoom) ou escolhe outra do aparelho,
+   e baixa ou compartilha o PNG. Nada é gravado de volta no Odoo.
+
+Sem token válido (ausente, errado ou com mais de 30 min), as duas rotas não devolvem nada.
+O nome sai como "Nome **da** Esposa" / "Nome **do** Marido", sem o que estiver entre parênteses.
+As fontes do nome (Fredoka e Poppins, licença OFL) ficam em `public/fonts/`.
+
+Para criar um modelo novo: exporte do Canva o fundo **sem nome e sem foto**, cadastre em
+Modelos de Arte e ajuste as áreas da foto e do nome (centro, largura, altura, inclinação em px
+da imagem original).
 
 ## Variáveis de ambiente (Vercel › Settings › Environment Variables)
 
@@ -75,6 +101,10 @@ cd cadastro-vercel
 npm run teste                      # testes da API com Odoo e Drive simulados
 node scripts/servidor-local.mjs    # http://localhost:3000 com dados simulados
 ```
+
+Arte local: `http://localhost:3000/arte.html?t=11111111-1111-4111-8111-111111111111`
+(2 aniversariantes simulados). Para ver os fundos de verdade, rode com
+`ARTE_FUNDOS=fundo1.jpg,fundo2.jpg ARTE_FOTO=foto.jpg node scripts/servidor-local.mjs`.
 
 `http://localhost:3000/?demo` (ou qualquer deploy com `?demo`) mostra o formulário com
 listas de exemplo e envio fictício, sem tocar no Odoo.

@@ -103,6 +103,17 @@ export async function enviarFoto(jpegBuffer, nomeArquivo) {
   };
 }
 
+/** Baixa o conteúdo de um arquivo (usado pela arte de aniversário para ler a foto do casal). */
+export async function baixarArquivo(fileId) {
+  const token = await accessToken();
+  const r = await fetch(`${FILES_URL}/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!r.ok) throw new Error('Drive download: HTTP ' + r.status);
+  return Buffer.from(await r.arrayBuffer());
+}
+
 /** Manda para a lixeira (usado quando o Odoo falha depois do upload). */
 export async function lixeiraFoto(fileId) {
   const token = await accessToken();

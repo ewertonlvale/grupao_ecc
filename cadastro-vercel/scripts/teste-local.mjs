@@ -1,6 +1,7 @@
 // Testes das funções com Odoo e Drive simulados: node scripts/teste-local.mjs
 import assert from 'node:assert/strict';
-import { iniciar, registros, fotos } from './servidor-local.mjs';
+import { iniciar, registros, fotos, consultasOdoo, ARTE_TOKEN, ARTE_TOKEN_UM } from './servidor-local.mjs';
+import { limparNome, idArquivoDrive, agoraOdoo } from '../lib/arte.js';
 
 const srv = await iniciar(3999);
 const base = 'http://localhost:3999';
@@ -88,6 +89,46 @@ const lixo = fotos.slice(nFotos).find((f) => f.acao === 'PATCH');
 assert.ok(lixo && JSON.parse(lixo.body).trashed === true);
 delete process.env.FALHAR_ODOO;
 console.log('ok  falha no Odoo manda a foto para a lixeira');
+
+// ---------- arte de aniversário ----------
+assert.equal(limparNome('Teófilo  (Irland) '), 'Teófilo');
+assert.equal(idArquivoDrive('https://drive.google.com/thumbnail?id=1AbC_def-GHIjkl&sz=w800'), '1AbC_def-GHIjkl');
+assert.equal(idArquivoDrive('https://drive.google.com/file/d/1AbC_def-GHIjkl/view'), '1AbC_def-GHIjkl');
+assert.match(agoraOdoo(new Date('2026-12-21T13:04:05Z')), /^2026-12-21 13:04:05$/);
+
+r = await fetch(base + '/api/arte?t=' + ARTE_TOKEN);
+j = await r.json();
+assert.equal(r.status, 200, JSON.stringify(j));
+assert.equal(r.headers.get('cache-control'), 'no-store');
+assert.deepEqual(j.aniversariantes.map((a) => [a.nome, a.tipo, a.conjuge, a.temFoto]),
+  [['João Batista', 'marido', 'Marcela', true], ['Bernardina', 'esposa', 'Adão', false]]);
+assert.equal(j.modelos.length, 2);
+assert.deepEqual(j.modelos[0].foto, { cx: 250.5, cy: 507.8, w: 460, h: 526, angulo: -6.59 });
+assert.equal(j.modelos[1].foto, null);
+assert.equal(j.modelos[1].nome_area.modo, 'lista');
+const consultaToken = consultasOdoo.find((c) => c.model === 'x_encontrista' && JSON.stringify(c.dominio).includes('x_studio_token_arte'));
+assert.ok(consultaToken.dominio.some((t) => t[0] === 'x_studio_token_arte_expira' && t[1] === '>'), 'confere a validade');
+console.log('ok  arte: dados pelo token (nomes limpos, cônjuge, modelos)');
+
+for (const t of ['', 'abc', '33333333-3333-4333-8333-333333333333']) {
+  r = await fetch(base + '/api/arte?t=' + t);
+  assert.equal(r.status, 401);
+}
+r = await fetch(base + '/api/arte_imagem?t=33333333-3333-4333-8333-333333333333&modelo=1');
+assert.equal(r.status, 404);
+console.log('ok  arte: token inválido ou expirado não devolve nada');
+
+r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN}&modelo=2`);
+assert.equal(r.status, 200);
+assert.equal(r.headers.get('content-type'), 'image/jpeg');
+r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN}&foto=11`);
+assert.equal(r.status, 200);
+assert.ok(fotos.some((f) => f.acao === 'download' && f.url.includes('/files/FOTOJOAOMARCELA123?alt=media')));
+r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN}&foto=21`);
+assert.equal(r.status, 404, 'casal sem foto');
+r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN_UM}&foto=11`);
+assert.equal(r.status, 404, 'foto de outra pessoa que não está no token');
+console.log('ok  arte: imagens só para quem está no token');
 
 srv.close();
 console.log('\nTodos os testes passaram.');

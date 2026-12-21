@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1F4D36">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Arte de aniversário · ECC</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/600.css">
+  <link rel="preload" href="fonts/fredoka-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="arte.css">
+</head>
+<body>
+  <header class="topo">
+    <img src="logo.png" alt="" class="topo-logo" width="44" height="44">
+    <div>
+      <p class="topo-titulo">Arte de aniversário</p>
+      <p class="topo-sub">ECC da Paróquia N. Sra. da Conceição Aparecida</p>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <p class="carregando" id="carregando" role="status">Carregando aniversariantes e modelos…</p>
+
+    <div class="aviso aviso-erro" id="erro" role="alert" hidden></div>
+
+    <div class="arte" id="arte" hidden>
+      <section class="palco">
+        <canvas id="tela" width="1080" height="1080" aria-label="Prévia da arte"></canvas>
+        <p class="dica" id="dica"></p>
+      </section>
+
+      <section class="painel" aria-label="Ajustes da arte">
+        <h2>Modelo</h2>
+        <div class="modelos" id="modelos"></div>
+
+        <h2>Quem entra na arte</h2>
+        <div class="pessoas" id="pessoas"></div>
+        <p class="nota" id="notaMax"></p>
+
+        <label class="campo">Nomes que vão na arte
+          <span class="nota">Um por linha. Dá para corrigir à mão.</span>
+          <textarea id="nomes" rows="2" autocomplete="off"></textarea>
+        </label>
+
+        <div id="blocoFoto" class="bloco-foto">
+          <h2>Foto do casal</h2>
+          <p class="nota" id="notaFoto"></p>
+          <div class="arquivo">
+            <input type="file" id="foto" accept="image/*">
+            <label for="foto" class="botao-sec">Escolher outra foto</label>
+            <button type="button" class="botao-sec" id="centralizar" disabled>Centralizar</button>
+          </div>
+          <label class="campo">Zoom
+            <input type="range" id="zoom" min="1" max="4" step="0.01" value="1" disabled>
+          </label>
+        </div>
+
+        <button type="button" class="botao" id="baixar">Baixar arte</button>
+        <button type="button" class="botao-sec" id="compartilhar" hidden>Compartilhar</button>
+        <p class="nota" id="status" role="status"></p>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-caixa">
+      <img id="imgPronta" alt="Arte pronta">
+      <p>Toque e segure na imagem (ou clique com o botão direito) para salvar.</p>
+      <button type="button" class="botao-sec" id="fechar">Fechar</button>
+    </div>
+  </div>
+
+  <script src="arte.js"></script>
+</body>
+</html>
