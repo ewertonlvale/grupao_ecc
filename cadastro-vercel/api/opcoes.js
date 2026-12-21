@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   try {
     const [comunidades, habilidades, pastorais] = await Promise.all([
       odooSearchRead(MODELOS.COMUNIDADE, CAMPOS, [], { order: 'x_name asc' }),
-      odooSearchRead(MODELOS.HABILIDADES, CAMPOS, [['x_studio_company_id.name', '=', 'ECC Aparecida']], { order: 'x_name asc' }),
+      odooSearchRead(MODELOS.HABILIDADES, CAMPOS, [], { order: 'x_name asc' }),
       odooSearchRead(MODELOS.PASTORAIS, CAMPOS, [], { order: 'x_name asc' })
     ]);
 
