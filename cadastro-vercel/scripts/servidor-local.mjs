@@ -40,6 +40,9 @@ const MODELOS_ARTE = [
     x_nome_cx: 410, x_nome_cy: 615, x_nome_largura: 600, x_nome_altura: 175, x_nome_angulo: 0,
     x_nome_modo: 'lista', x_nome_linhas: 0, x_nome_fonte: 'Poppins', x_nome_peso: 600, x_nome_cor: '#12487D', x_nome_tam_max: 56, x_nome_tam_min: 26 }
 ];
+// ARTE_MODELOS=arquivo.json troca os 2 modelos de exemplo por registros no formato do Odoo
+// (com x_fundo_arquivo / x_mascara1_arquivo / x_mascara2_arquivo apontando para imagens).
+const modelosArte = () => (process.env.ARTE_MODELOS ? JSON.parse(readFileSync(process.env.ARTE_MODELOS, 'utf8')) : MODELOS_ARTE);
 export const consultasOdoo = [];
 function simularArte(model, args, kwargs) {
   const dominio = args[0] || [];
@@ -54,8 +57,15 @@ function simularArte(model, args, kwargs) {
   }
   if (model === 'x_modelo_arte') {
     const porId = termo('id');
-    return MODELOS_ARTE.filter((m) => !porId || m.id === porId[2])
-      .map((m, i) => escolher({ ...m, x_fundo: lerOu(fundosArte[m.id - 1]) }));
+    return modelosArte().filter((m) => !porId || m.id === porId[2])
+      .map((m) => escolher({
+        ...m,
+        x_fundo: m.x_fundo_arquivo ? lerOu(m.x_fundo_arquivo) : lerOu(fundosArte[m.id - 1]),
+        x_foto_mascara: m.x_mascara1_arquivo ? lerOu(m.x_mascara1_arquivo) : false,
+        x_foto2_mascara: m.x_mascara2_arquivo ? lerOu(m.x_mascara2_arquivo) : false,
+        x_tem_mascara: Boolean(m.x_mascara1_arquivo),
+        x_tem_mascara2: Boolean(m.x_mascara2_arquivo)
+      }));
   }
   return null;
 }

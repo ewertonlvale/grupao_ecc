@@ -19,7 +19,10 @@ const CAMPOS_MODELO = [
   'x_foto_cx', 'x_foto_cy', 'x_foto_largura', 'x_foto_altura', 'x_foto_angulo',
   'x_nome_cx', 'x_nome_cy', 'x_nome_largura', 'x_nome_altura', 'x_nome_angulo',
   'x_nome_modo', 'x_nome_linhas', 'x_nome_fonte', 'x_nome_peso', 'x_nome_cor',
-  'x_nome_tam_max', 'x_nome_tam_min'
+  'x_nome_tam_max', 'x_nome_tam_min',
+  'x_publico', 'x_nome_alinhamento', 'x_nome_maiusculas', 'x_nome_italico', 'x_nome_espacamento',
+  'x_foto2_cx', 'x_foto2_cy', 'x_foto2_largura', 'x_foto2_altura', 'x_foto2_angulo',
+  'x_tem_mascara', 'x_tem_mascara2'
 ];
 
 export function tokenValido(t) {
@@ -63,9 +66,15 @@ function modeloParaPagina(m) {
     largura: n(m.x_largura, 1080),
     altura: n(m.x_altura, 1080),
     max_pessoas: Math.max(1, n(m.x_max_pessoas, 1)),
-    foto: m.x_tem_foto
-      ? { cx: n(m.x_foto_cx), cy: n(m.x_foto_cy), w: n(m.x_foto_largura), h: n(m.x_foto_altura), angulo: n(m.x_foto_angulo) }
-      : null,
+    publico: ['marido', 'esposa'].includes(m.x_publico) ? m.x_publico : 'todos',
+    // Vagas de foto. Cada uma tem o retângulo para enquadrar a foto e, se houver,
+    // uma máscara (PNG) com o formato exato da área visível da moldura.
+    fotos: !m.x_tem_foto ? [] : [
+      { cx: n(m.x_foto_cx), cy: n(m.x_foto_cy), w: n(m.x_foto_largura), h: n(m.x_foto_altura), angulo: n(m.x_foto_angulo), mascara: Boolean(m.x_tem_mascara) },
+      ...(n(m.x_foto2_largura) > 0
+        ? [{ cx: n(m.x_foto2_cx), cy: n(m.x_foto2_cy), w: n(m.x_foto2_largura), h: n(m.x_foto2_altura), angulo: n(m.x_foto2_angulo), mascara: Boolean(m.x_tem_mascara2) }]
+        : [])
+    ],
     nome_area: {
       cx: n(m.x_nome_cx), cy: n(m.x_nome_cy), w: n(m.x_nome_largura), h: n(m.x_nome_altura), angulo: n(m.x_nome_angulo),
       modo: m.x_nome_modo === 'lista' ? 'lista' : 'quebra',
@@ -74,7 +83,11 @@ function modeloParaPagina(m) {
       peso: n(m.x_nome_peso, 600),
       cor: /^#[0-9a-f]{3,8}$/i.test(m.x_nome_cor || '') ? m.x_nome_cor : '#12487D',
       max: n(m.x_nome_tam_max, 48),
-      min: n(m.x_nome_tam_min, 24)
+      min: n(m.x_nome_tam_min, 24),
+      alinhamento: m.x_nome_alinhamento === 'left' ? 'left' : 'center',
+      maiusculas: Boolean(m.x_nome_maiusculas),
+      italico: Boolean(m.x_nome_italico),
+      espacamento: n(m.x_nome_espacamento, 0)
     }
   };
 }
@@ -118,18 +131,24 @@ export function tipoImagem(buf) {
   return null;
 }
 
-/** Imagem de fundo de um modelo (só para quem tem token válido). */
-export async function fundoDoModelo(token, modeloId) {
+const CAMPO_IMAGEM = { fundo: 'x_fundo', mascara1: 'x_foto_mascara', mascara2: 'x_foto2_mascara' };
+
+/** Imagem de um modelo: fundo ou máscara de foto (só para quem tem token válido). */
+export async function imagemDoModelo(token, modeloId, qual = 'fundo') {
+  const campo = CAMPO_IMAGEM[qual];
+  if (!campo) return null;
   const encontristas = await encontristasDoToken(token);
   if (!encontristas.length) return null;
   const achados = await odooSearchRead(
-    MODELOS_ARTE.MODELO, ['x_fundo'],
+    MODELOS_ARTE.MODELO, [campo],
     ['&', ['id', '=', modeloId], ...dominioModelos(encontristas)],
     { limit: 1 }
   );
-  if (!achados.length || !achados[0].x_fundo) return null;
-  return Buffer.from(achados[0].x_fundo, 'base64');
+  if (!achados.length || !achados[0][campo]) return null;
+  return Buffer.from(achados[0][campo], 'base64');
 }
+
+export const fundoDoModelo = (token, modeloId) => imagemDoModelo(token, modeloId, 'fundo');
 
 /** ID do arquivo do Drive a partir dos links que o cadastro grava. */
 export function idArquivoDrive(url) {

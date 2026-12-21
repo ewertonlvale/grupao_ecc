@@ -44,11 +44,23 @@ Página que monta a arte dos aniversariantes do dia: fundo fixo do modelo + foto
 
 Sem token válido (ausente, errado ou com mais de 30 min), as duas rotas não devolvem nada.
 O nome sai como "Nome **da** Esposa" / "Nome **do** Marido", sem o que estiver entre parênteses.
-As fontes do nome (Fredoka e Poppins, licença OFL) ficam em `public/fonts/`.
 
-Para criar um modelo novo: exporte do Canva o fundo **sem nome e sem foto**, cadastre em
-Modelos de Arte e ajuste as áreas da foto e do nome (centro, largura, altura, inclinação em px
-da imagem original).
+Cada modelo (`x_modelo_arte`) tem:
+- **Para** (`x_publico`): todos, só marido ou só esposa — a página só oferece os modelos que servem
+  para quem está na arte (mensagens como "nosso irmão" / "querida irmã").
+- **Até 2 vagas de foto** (`x_foto_*` e `x_foto2_*`): o retângulo onde a foto é enquadrada e,
+  opcionalmente, uma **máscara** PNG (`x_foto_mascara`) do tamanho da arte, com transparência fora
+  da área visível da moldura. A máscara respeita molduras redondas/curvas e enfeites que passam
+  por cima da foto. A foto da vaga 1 também preenche a vaga 2, até o usuário trocar.
+- **Nome**: área, alinhamento (centro/esquerda), fonte, peso, itálico, maiúsculas, espaçamento
+  entre letras (em), cor e tamanhos máximo/mínimo.
+
+As fontes do nome (todas com licença livre OFL) ficam em `public/fonts/` e são declaradas em
+`arte.css`. Para usar uma fonte nova num modelo, inclua o `.woff2` e o `@font-face` e acrescente
+o nome na lista "Nome: fonte" do Odoo.
+
+Para criar um modelo novo: exporte do Canva o fundo **sem nome e com a imagem de exemplo na
+moldura**, cadastre em Modelos de Arte e ajuste as áreas da foto e do nome (px da imagem original).
 
 ## Variáveis de ambiente (Vercel › Settings › Environment Variables)
 

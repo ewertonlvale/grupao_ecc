@@ -1,7 +1,22 @@
 /* Arte de aniversário do ECC. Mesmo visual da ficha cadastral (app.css). */
 
-@font-face { font-family: 'Fredoka'; font-weight: 600; font-display: block; src: url(fonts/fredoka-600.woff2) format('woff2'); }
-@font-face { font-family: 'Poppins'; font-weight: 600; font-display: block; src: url(fonts/poppins-600.woff2) format('woff2'); }
+/* Fontes do nome nas artes (todas com licença livre OFL, servidas pelo próprio site). */
+@font-face { font-family: 'Fredoka'; font-weight: 600; font-style: normal; font-display: block; src: url(fonts/fredoka-600.woff2) format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 600; font-style: normal; font-display: block; src: url(fonts/poppins-600.woff2) format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 400; font-style: normal; font-display: block; src: url(fonts/poppins-400.woff2) format('woff2'); }
+@font-face { font-family: 'Itim'; font-weight: 400; font-style: normal; font-display: block; src: url(fonts/itim-400.woff2) format('woff2'); }
+@font-face { font-family: 'Geologica'; font-weight: 700; font-style: normal; font-display: block; src: url(fonts/geologica-700.woff2) format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-weight: 700; font-style: normal; font-display: block; src: url(fonts/montserrat-700.woff2) format('woff2'); }
+@font-face { font-family: 'Playfair Display'; font-weight: 700; font-style: normal; font-display: block; src: url(fonts/playfair-display-700.woff2) format('woff2'); }
+@font-face { font-family: 'Permanent Marker'; font-weight: 400; font-style: normal; font-display: block; src: url(fonts/permanent-marker-400.woff2) format('woff2'); }
+@font-face { font-family: 'Fondamento'; font-weight: 400; font-style: italic; font-display: block; src: url(fonts/fondamento-400-italic.woff2) format('woff2'); }
+@font-face { font-family: 'Anton'; font-weight: 400; font-style: normal; font-display: block; src: url(fonts/anton-400.woff2) format('woff2'); }
+@font-face { font-family: 'League Spartan'; font-weight: 400; font-style: normal; font-display: block; src: url(fonts/league-spartan-400.woff2) format('woff2'); }
+@font-face { font-family: 'Figtree'; font-weight: 800; font-style: normal; font-display: block; src: url(fonts/figtree-800.woff2) format('woff2'); }
+@font-face { font-family: 'Glacial Indifference'; font-weight: 400; font-style: normal; font-display: block; src: url(fonts/glacial-indifference-400.woff2) format('woff2'); }
+@font-face { font-family: 'Glacial Indifference'; font-weight: 700; font-style: normal; font-display: block; src: url(fonts/glacial-indifference-700.woff2) format('woff2'); }
+@font-face { font-family: 'Open Sans'; font-weight: 700; font-style: normal; font-display: block; src: url(fonts/open-sans-700.woff2) format('woff2'); }
+@font-face { font-family: 'Open Sans'; font-weight: 800; font-style: italic; font-display: block; src: url(fonts/open-sans-800-italic.woff2) format('woff2'); }
 
 :root {
   --verde: #1F4D36;
@@ -66,6 +81,8 @@ input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--verde-c
 textarea:focus-visible, input:focus-visible, button:focus-visible, .arquivo label:focus-within { outline: 3px solid #8CC5A3; outline-offset: 2px; }
 
 .bloco-foto { display: grid; gap: 10px; }
+.vagas { display: flex; gap: 8px; }
+.vagas button[aria-pressed="true"] { background: var(--verde-fundo); border-width: 2px; }
 .arquivo { display: flex; flex-wrap: wrap; gap: 10px; }
 .arquivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 
