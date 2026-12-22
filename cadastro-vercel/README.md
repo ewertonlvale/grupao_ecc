@@ -34,7 +34,7 @@ Página que monta a arte dos aniversariantes do dia: fundo fixo do modelo + foto
 1. No Odoo, em **ECC → Aniversários**, abra o aniversariante (ou marque vários na lista) e use
    **Ações → Gerar arte de aniversário**. A ação grava um token aleatório com validade de 30 min
    nos encontristas (`x_studio_token_arte` / `x_studio_token_arte_expira`) e abre
-   `arte.html?t=TOKEN`.
+   `https://aniversario-comcristo.vercel.app/?t=TOKEN`.
 2. A página busca em `/api/arte` os aniversariantes daquele token, o nome do cônjuge (pelo casal)
    e os modelos ativos de **ECC → Cadastro → Modelos de Arte** (`x_modelo_arte`).
    Jovens do EJC: o botão no app EJC cria pedidos temporários em `x_ejc_arte` (nome, token, validade e
