@@ -1,6 +1,7 @@
 // Módulos do EJC: exercícios, calendário, financeiro, palestras, vigília, suplentes, fichas e relatórios.
 // Tudo em modelos x_ejc_*, separados do ECC. As telas e o PDF do financeiro são copiados dos do ECC, trocando os nomes.
-// Ordem: modulosEJC(ck) -> telasEJC(ck) -> menusEJC(ck). Pode ser repetido.
+// Ordem: modulosEJC(ck) -> telasEJC(ck) -> menusEJC(ck) -> modulosEJC(ck) de novo, para a trava vigiar os campos criados pelas telas.
+// Pode ser repetido.
 (() => {
   const um = (x) => (Array.isArray(x) ? x[0] : x);
   // nomes do ECC -> nomes do EJC
@@ -45,7 +46,7 @@
     };
     const auto = async (name, model, trigger, code, x = {}) => {
       const a = (await ler(ck, 'base.automation', [['name', '=', name]], ['action_server_ids'], { context: { active_test: false } }))[0];
-      if (a) return ck('ir.actions.server', 'write', [a.action_server_ids, { code }]);
+      if (a) { await ck('ir.actions.server', 'write', [a.action_server_ids, { code }]); if (Object.keys(x).length) await ck('base.automation', 'write', [[a.id], x]); return; }
       await ck('base.automation', 'create', [{ name, model_id: MOD[model], trigger, ...x, action_server_ids: [[0, 0, { name, model_id: MOD[model], state: 'code', code, usage: 'base_automation' }]] }]);
       log.push('regra ' + name);
     };
