@@ -1,0 +1,37 @@
+<t t-set="ejc" t-value="object.company_id.x_movimento == 'ejc'"/>
+<t t-set="cor" t-value="'#231A4B' if ejc else '#004AAD'"/>
+<t t-set="faixa" t-value="'#D62F35' if ejc else '#E3B23C'"/>
+<t t-set="claro" t-value="'#ECEAF6' if ejc else '#E8EFFA'"/>
+<t t-set="site" t-value="object.get_base_url()"/>
+<t t-set="dias" t-value="int(int(object.env['ir.config_parameter'].sudo().get_param('auth_signup.signup.validity.hours', 144)) / 24)"/>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" t-attf-style="width: 100%; background-color: {{ claro }}; font-family: Arial, Helvetica, sans-serif; color: #2B2B2B;">
+<tr><td align="center" style="padding: 24px 12px;">
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; max-width: 560px; background-color: #FFFFFF; border-radius: 10px;">
+<tr><td align="center" t-attf-style="padding: 28px 24px 22px; background-color: {{ cor }}; border-bottom: 5px solid {{ faixa }}; border-radius: 10px 10px 0 0;">
+<table border="0" cellpadding="0" cellspacing="0"><tr><td style="background-color: #FFFFFF; border-radius: 14px; padding: 8px 14px;"><img t-attf-src="{{ site }}/logo.png?company={{ object.company_id.id }}" height="112" t-att-alt="object.company_id.name" style="display: block; height: 112px; width: auto;"/></td></tr></table>
+<p style="margin: 14px 0 0; font-size: 22px; line-height: 28px; font-weight: bold; color: #FFFFFF;"><t t-out="object.company_id.name"/></p>
+<p style="margin: 4px 0 0; font-size: 15px; line-height: 20px; color: #FFFFFF;"><t t-out="'Encontro de Jovens com Cristo' if ejc else 'Encontro de Casais com Cristo'"/></p>
+</td></tr>
+<tr><td style="padding: 30px 32px 8px; font-size: 16px; line-height: 25px;">
+<p t-attf-style="margin: 0 0 14px; font-size: 21px; line-height: 28px; font-weight: bold; color: {{ cor }};">Olá, <t t-out="object.name"/>!</p>
+<p style="margin: 0 0 14px;"><t t-out="object.create_uid.name"/> criou o seu acesso ao sistema do <t t-out="object.company_id.name"/>. É por ele que a equipe acompanha <t t-out="'os jovens, os encontros e o calendário' if ejc else 'os casais, os encontros e o calendário'"/>.</p>
+<p style="margin: 0;">Para começar, crie a sua senha:</p>
+</td></tr>
+<tr><td align="center" style="padding: 18px 32px 10px;">
+<a t-att-href="object.partner_id._get_signup_url()" t-attf-style="display: inline-block; padding: 15px 34px; background-color: {{ cor }}; color: #FFFFFF; font-size: 17px; font-weight: bold; text-decoration: none; border-radius: 8px;">Criar minha senha</a>
+<p style="margin: 12px 0 0; font-size: 14px; line-height: 20px; color: #5A5A5A;">O link vale por <t t-out="dias"/> dias. Se passar do prazo, peça outro a quem cadastrou você.</p>
+</td></tr>
+<tr><td style="padding: 18px 32px 8px;">
+<table border="0" cellpadding="0" cellspacing="0" width="100%" t-attf-style="width: 100%; background-color: {{ claro }}; border-radius: 8px;"><tr><td style="padding: 16px 18px; font-size: 15px; line-height: 24px;">
+<strong>Para entrar nas próximas vezes</strong><br/>
+Endereço: <a t-att-href="site" t-attf-style="color: {{ cor }};"><t t-out="site.replace('https://', '')"/></a><br/>
+E-mail: <t t-out="object.login"/>
+</td></tr></table>
+</td></tr>
+<tr><td style="padding: 14px 32px 28px; font-size: 14px; line-height: 21px; color: #5A5A5A;">
+Não esperava este convite? Pode ignorar este e-mail.
+</td></tr>
+</table>
+<p style="margin: 16px 0 0; font-size: 13px; line-height: 19px; color: #5A5A5A;"><t t-out="object.company_id.name"/> · <t t-out="object.company_id.root_id.name"/></p>
+</td></tr>
+</table>
