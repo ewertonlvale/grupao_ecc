@@ -1,6 +1,7 @@
 // Testes das funções com Odoo e Drive simulados: node scripts/teste-local.mjs
 import assert from 'node:assert/strict';
 import { iniciar, registros, fotos, consultasOdoo, ARTE_TOKEN, ARTE_TOKEN_UM, ARTE_TOKEN_EJC } from './servidor-local.mjs';
+import { idade } from '../lib/ficha_ejc.js';
 import { limparNome, idArquivoDrive, agoraOdoo } from '../lib/arte.js';
 
 const srv = await iniciar(3999);
@@ -156,6 +157,42 @@ assert.equal(r.status, 404, 'token do ECC não abre modelo do EJC');
 r = await fetch(base + '/api/arte?t=' + ARTE_TOKEN);
 assert.ok((await r.json()).modelos.every((m) => m.id !== 3), 'ECC não vê modelo do EJC');
 console.log('ok  arte: jovens do EJC (nome, foto liberada, separado do ECC)');
+
+// ---------- ficha do jovem (EJC) ----------
+const postEjc = (body) => fetch(base + '/api/cadastro_ejc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const jovem = { nome: ' Ana  Souza ', nome_usual: 'Aninha', data_nascimento: '2000-01-15', telefone: '(86) 98888-7777', profissao: 'Estudante', batizado: true, rua: 'Rua A', numero: '10', bairro: 'Centro', comunidade: '2', habilidades: ['1'], encontro_numero: '14º', pais_ecc: true, website: '', foto_base64: valido.foto_base64 };
+assert.equal(idade('2008-12-23', '2026-12-22'), 17);
+assert.equal(idade('2008-12-22', '2026-12-22'), 18);
+r = await fetch(base + '/api/opcoes_ejc');
+assert.deepEqual((await r.json()).habilidades, [{ id: 1, nome: 'Cantar' }, { id: 2, nome: 'Tocar violão' }]);
+let nf = fotos.length;
+r = await postEjc(jovem);
+assert.equal(r.status, 200);
+let e = registros.at(-1);
+assert.equal(e.model, 'x_ejc_ficha');
+assert.equal(e.valores.x_name, 'Ana Souza');
+assert.equal(e.valores.x_encontro_numero, 14);
+assert.equal(e.valores.x_comunidade, 2);
+assert.equal(e.valores.x_foto, valido.foto_base64);
+assert.equal(e.valores.x_responsavel_nome, undefined);
+assert.equal(fotos.length, nf, 'foto do jovem não vai para o Drive');
+const novo = { ...jovem, data_nascimento: '2012-05-01' };
+r = await postEjc(novo);
+assert.equal(r.status, 422);
+assert.equal((await r.json()).erros.length, 3, 'menor exige responsável, telefone e autorização');
+r = await postEjc({ ...novo, responsavel_nome: 'Maria', responsavel_telefone: '(86) 97777-6666', autoriza_dados: true });
+assert.equal(r.status, 200);
+e = registros.at(-1).valores;
+assert.equal(e.x_foto, undefined, 'foto de menor sem autorização é descartada');
+assert.equal(e.x_autoriza_dados, true);
+assert.equal(e.x_autoriza_foto, false);
+assert.match(e.x_autorizacao_data, /^\d{4}-\d{2}-\d{2}$/);
+r = await postEjc({ ...novo, responsavel_nome: 'Maria', responsavel_telefone: '(86) 97777-6666', autoriza_dados: true, autoriza_foto: true });
+assert.equal(registros.at(-1).valores.x_foto, valido.foto_base64);
+nf = registros.length;
+await postEjc({ ...jovem, website: 'x' });
+assert.equal(registros.length, nf);
+console.log('ok  EJC: ficha do jovem, responsável e foto de menor');
 
 srv.close();
 console.log('\nTodos os testes passaram.');

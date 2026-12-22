@@ -103,7 +103,8 @@ if (!process.env.REAL) {
         const nomes = {
           x_comunidade: ['Matriz', 'São José', 'Santa Luzia'],
           x_habilidades: ['Música', 'Cozinha', 'Fotografia'],
-          x_pastoral: ['Catequese', 'Pastoral Familiar']
+          x_pastoral: ['Catequese', 'Pastoral Familiar'],
+          x_ejc_habilidade: ['Cantar', 'Tocar violão']
         }[model] || [];
         return resp({ result: nomes.map((n, i) => ({ id: i + 1, x_name: n, display_name: n })) });
       }
@@ -139,7 +140,7 @@ export function iniciar(porta = 3000) {
         const mod = await import(join(raiz, 'api', nome + '.js'));
         return await mod.default(req, res);
       }
-      const arq = join(raiz, 'public', caminho === '/' ? 'index.html' : caminho);
+      const arq = join(raiz, 'public', caminho.endsWith('/') ? caminho + 'index.html' : caminho === '/ejc' ? '/ejc/index.html' : caminho);
       const dados = await readFile(arq);
       res.writeHead(200, { 'Content-Type': tipos[extname(arq)] || 'application/octet-stream' });
       res.end(dados);

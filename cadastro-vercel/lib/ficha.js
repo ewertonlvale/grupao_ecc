@@ -13,10 +13,10 @@ export const CIRCULO = ['Sim', 'Não'];
 
 const MAX_FOTO_BASE64 = 3_000_000; // ~2,2 MB de JPEG; o navegador manda ~100 KB
 
-const texto = (v, max) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
-const bool = (v) => v === true || v === 'true' || v === 'on' || v === 1;
+export const texto = (v, max) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
+export const bool = (v) => v === true || v === 'true' || v === 'on' || v === 1;
 
-function dataIso(v) {
+export function dataIso(v) {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
   const [a, m, d] = v.split('-').map(Number);
   const dt = new Date(Date.UTC(a, m - 1, d));
@@ -25,16 +25,25 @@ function dataIso(v) {
   return v;
 }
 
-function telefone(v) {
+export function telefone(v) {
   const t = texto(v, 20);
   if (!t) return '';
   const dig = t.replace(/\D/g, '');
   return dig.length === 10 || dig.length === 11 ? t : null;
 }
 
-function ids(v) {
+export function ids(v) {
   if (!Array.isArray(v)) return [];
   return [...new Set(v.map((x) => parseInt(x, 10)).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 200);
+}
+
+/** JPEG em base64, com ou sem o prefixo data:. */
+export function validarFoto(v) {
+  if (!v) return {};
+  const b = String(v).replace(/^data:image\/\w+;base64,/, '');
+  if (b.length > MAX_FOTO_BASE64) return { erro: 'A foto está grande demais.' };
+  if (!b.startsWith('/9j/')) return { erro: 'A foto precisa estar em JPEG.' }; // FF D8 FF
+  return { base64: b };
 }
 
 /**
@@ -89,13 +98,9 @@ export function validarEntrada(body) {
   d.circulo_ativo = CIRCULO.includes(body.circulo_ativo) ? body.circulo_ativo : '';
   d.temario = TEMARIOS.includes(body.temario) ? body.temario : '';
 
-  let fotoBase64 = '';
-  if (body.foto_base64) {
-    const b = String(body.foto_base64).replace(/^data:image\/\w+;base64,/, '');
-    if (b.length > MAX_FOTO_BASE64) erros.push('A foto está grande demais.');
-    else if (!b.startsWith('/9j/')) erros.push('A foto precisa estar em JPEG.'); // FF D8 FF
-    else fotoBase64 = b;
-  }
+  const foto = validarFoto(body.foto_base64);
+  if (foto.erro) erros.push(foto.erro);
+  const fotoBase64 = foto.base64 || '';
 
   return erros.length ? { erros } : { erros, dados: d, fotoBase64 };
 }

@@ -3,8 +3,10 @@
 (function () {
   'use strict';
 
+  // O formulário do EJC usa este mesmo arquivo e troca só o que muda (ver ejc/ejc.js).
+  var CFG = window.FICHA_CONFIG || {};
   var DEMO = window.ECC_DEMO === true || new URLSearchParams(location.search).has('demo');
-  var CHAVE_RASCUNHO = 'ecc_ficha_rascunho_v1';
+  var CHAVE_RASCUNHO = CFG.rascunho || 'ecc_ficha_rascunho_v1';
   var FOTO_LARGURA = 1000;
   var FOTO_QUALIDADE = 0.78;
 
@@ -42,6 +44,7 @@
     var ultima = atual === etapas.length - 1;
     btnAvancar.textContent = ultima ? 'Enviar ficha' : 'Continuar';
 
+    if (CFG.aoMostrar) CFG.aoMostrar(sec, AJUDA);
     if (sec.dataset.etapa === 'revisao') montarResumo();
     esconderErroGeral();
     salvarRascunho();
@@ -164,6 +167,12 @@
       return false;
     }
 
+    var extra = !primeiro && CFG.validar ? CFG.validar(sec, AJUDA) : '';
+    if (extra) {
+      mostrarErroGeral(extra);
+      return false;
+    }
+
     if (primeiro) {
       primeiro.focus();
       primeiro.scrollIntoView({ block: 'center' });
@@ -176,6 +185,7 @@
 
   function atualizarCondicionais() {
     $$('.condicional').forEach(function (bloco) {
+      if (!bloco.dataset.se) return; // controlado pelo formulário do EJC
       var partes = bloco.dataset.se.split('=');
       var marcado = $('input[name="' + partes[0] + '"]:checked', form);
       bloco.hidden = !marcado || marcado.value !== partes[1];
@@ -201,7 +211,7 @@
   function carregarOpcoes() {
     var promessa = DEMO
       ? new Promise(function (r) { setTimeout(function () { r(DEMO_OPCOES); }, 300); })
-      : fetch('/api/opcoes').then(function (res) {
+      : fetch(CFG.opcoes || '/api/opcoes').then(function (res) {
           return res.json().then(function (d) {
             if (!res.ok) throw new Error(d.erro || 'Falha ao carregar');
             return d;
@@ -213,13 +223,14 @@
       sel.innerHTML = '<option value="">Escolha a comunidade</option>';
       d.comunidades.forEach(function (c) { sel.add(new Option(c.nome, c.id)); });
       preencherFichas($('#habilidades'), 'habilidades', d.habilidades);
-      preencherFichas($('#pastorais'), 'atuacao_pastoral', d.pastorais);
+      if ($('#pastorais')) preencherFichas($('#pastorais'), 'atuacao_pastoral', d.pastorais);
       // As fichas e a comunidade só existem agora: aplica o rascunho de novo
       aplicarRascunho(rascunhoInicial);
       rascunhoPronto = true;
     }).catch(function () {
       $('#comunidade').innerHTML = '<option value="">Não foi possível carregar</option>';
       ['#habilidades', '#pastorais'].forEach(function (s) {
+        if (!$(s)) return;
         $(s).innerHTML = '<p class="vazio">Não foi possível carregar a lista.</p>';
       });
       mostrarErroGeral('Não conseguimos carregar as listas de comunidades e pastorais. Verifique sua internet e <button type="button" class="resumo-editar" id="tentarDeNovo">tente de novo</button>.', true);
@@ -442,9 +453,11 @@
     return s.join(', ') || 'Nenhum marcado';
   }
 
+  var AJUDA = { textoDe: textoDe, marcados: marcados, simNao: simNao, dataParaIso: dataParaIso, form: form };
+
   function montarResumo() {
     var sel = form.elements.comunidade;
-    var blocos = [
+    var blocos = CFG.resumo ? CFG.resumo(AJUDA) : [
       { etapa: 'marido', titulo: 'Marido', itens: [
         ['Nome', textoDe('marido_nome')], ['Chamado de', textoDe('marido_nome_usual')],
         ['Nascimento', textoDe('marido_data_nascimento')], ['Celular', textoDe('marido_telefone') || 'Não informado'],
@@ -495,12 +508,12 @@
           var img = document.createElement('img');
           img.className = 'resumo-foto';
           img.src = fotoDataUrl;
-          img.alt = 'Foto do casal';
+          img.alt = CFG.fotoAlt || 'Foto do casal';
           div.appendChild(img);
         } else {
           var p = document.createElement('p');
           p.className = 'dica';
-          p.textContent = 'Sem foto. Vocês podem enviar sem ela.';
+          p.textContent = CFG.semFoto || 'Sem foto. Vocês podem enviar sem ela.';
           div.appendChild(p);
         }
       } else {
@@ -531,6 +544,12 @@
   function montarPayload() {
     var c = coletarCampos();
     var p = {};
+    if (CFG.payload) {
+      p = CFG.payload(c, AJUDA);
+      p.website = form.elements.website.value;
+      if (fotoDataUrl && p.foto !== false) p.foto_base64 = fotoDataUrl.split(',')[1];
+      return p;
+    }
     ['marido', 'esposa'].forEach(function (q) {
       p[q + '_nome'] = c[q + '_nome'];
       p[q + '_nome_usual'] = c[q + '_nome_usual'];
@@ -573,7 +592,7 @@
     if (inval !== -1) {
       mostrarEtapa(inval, false);
       validarEtapa(etapas[inval]);
-      mostrarErroGeral('Falta corrigir alguns dados nesta etapa.');
+      if (erroGeral.hidden) mostrarErroGeral('Falta corrigir alguns dados nesta etapa.');
       return;
     }
 
@@ -585,7 +604,7 @@
 
     var req = DEMO
       ? new Promise(function (r) { setTimeout(function () { r({ ok: true, status: 200, corpo: { ok: true, id: 0 } }); }, 1200); })
-      : fetch('/api/cadastro', {
+      : fetch(CFG.cadastro || '/api/cadastro', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(montarPayload())

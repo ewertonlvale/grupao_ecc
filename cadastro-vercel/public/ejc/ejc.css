@@ -1,0 +1,14 @@
+/* Formulário do EJC: mesma base do ECC, com as cores da logo do EJC. */
+:root {
+  --verde: #231A4B;
+  --verde-claro: #4A3C93;
+  --verde-fundo: #ECEAF6;
+  --ouro: #CC2F33;
+  --papel: #F6F5FA;
+  --linha: #CCC8DC;
+}
+.topo-logo { width: 60px; height: 60px; padding: 5px; }
+.bloco-menor { margin: 0 0 28px; padding: 16px; border: 1.5px solid var(--linha); border-radius: var(--raio-campo); background: var(--branco); }
+.bloco-menor h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--verde); }
+.bloco-menor .dica { margin: 0 0 16px; }
+.bloco-menor .marcador input { align-self: flex-start; }
