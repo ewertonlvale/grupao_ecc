@@ -224,12 +224,13 @@
       d.comunidades.forEach(function (c) { sel.add(new Option(c.nome, c.id)); });
       preencherFichas($('#habilidades'), 'habilidades', d.habilidades);
       if ($('#pastorais')) preencherFichas($('#pastorais'), 'atuacao_pastoral', d.pastorais);
+      if (CFG.aoCarregar) CFG.aoCarregar(d);
       // As fichas e a comunidade só existem agora: aplica o rascunho de novo
       aplicarRascunho(rascunhoInicial);
       rascunhoPronto = true;
     }).catch(function () {
       $('#comunidade').innerHTML = '<option value="">Não foi possível carregar</option>';
-      ['#habilidades', '#pastorais'].forEach(function (s) {
+      ['#habilidades', '#pastorais', '#cores'].forEach(function (s) {
         if (!$(s)) return;
         $(s).innerHTML = '<p class="vazio">Não foi possível carregar a lista.</p>';
       });

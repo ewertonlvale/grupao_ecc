@@ -107,6 +107,7 @@ if (!process.env.REAL) {
         Object.assign(casaisFoto.get(args[0][0]), args[1]);
         return resp({ result: true });
       }
+      if (method === 'fields_get') return resp({ result: { x_cor: { selection: ['Amarelo', 'Azul', 'Verde', 'Vermelho', 'Laranja', 'Rosa', 'Roxo'].map((c) => [c, c]) } } });
       if (method === 'search_read') {
         consultasOdoo.push({ model, dominio: args[0] });
         const arte = simularArte(model, args, JSON.parse(op.body).params.args[6] || {});

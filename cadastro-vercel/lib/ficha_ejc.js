@@ -24,7 +24,7 @@ export function validarJovem(body) {
     mae_nome: texto(body.mae_nome, 120), pai_nome: texto(body.pai_nome, 120),
     data_nascimento: dataIso(body.data_nascimento),
     telefone: telefone(body.telefone), mae_telefone: telefone(body.mae_telefone), pai_telefone: telefone(body.pai_telefone),
-    batizado: bool(body.batizado), eucaristia: bool(body.eucaristia), crismado: bool(body.crismado), pais_ecc: bool(body.pais_ecc),
+    batizado: bool(body.batizado), eucaristia: bool(body.eucaristia), crismado: bool(body.crismado), pais_ecc: bool(body.pais_ecc), cor: texto(body.cor, 20),
     habilidades: ids(body.habilidades), pastorais: ids(body.pastorais), comunidade: parseInt(body.comunidade, 10)
   };
   if (!d.nome) erros.push('Nome completo é obrigatório.');
@@ -60,7 +60,7 @@ export function validarJovem(body) {
 
 export function montarFicha(d, fotoBase64, hoje = hojeLocal()) {
   const r = { x_name: d.nome };
-  for (const c of ['nome_usual', 'data_nascimento', 'telefone', 'profissao', 'rua', 'numero', 'bairro', 'referencia', 'mae_nome', 'mae_telefone', 'pai_nome', 'pai_telefone', 'batizado', 'eucaristia', 'crismado', 'pais_ecc', 'comunidade']) r['x_' + c] = d[c] || false;
+  for (const c of ['nome_usual', 'data_nascimento', 'telefone', 'profissao', 'rua', 'numero', 'bairro', 'referencia', 'mae_nome', 'mae_telefone', 'pai_nome', 'pai_telefone', 'batizado', 'eucaristia', 'crismado', 'pais_ecc', 'comunidade', 'cor']) r['x_' + c] = d[c] || false;
   r.x_encontro_numero = d.encontro_numero;
   if (d.habilidades.length) r.x_habilidades = [[6, 0, d.habilidades]];
   if (d.pastorais.length) r.x_pastorais = [[6, 0, d.pastorais]];

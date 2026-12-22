@@ -12,3 +12,4 @@
 .bloco-menor h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--verde); }
 .bloco-menor .dica { margin: 0 0 16px; }
 .bloco-menor .marcador input { align-self: flex-start; }
+.bola { flex: none; width: 16px; height: 16px; margin-right: 8px; border-radius: 50%; }
