@@ -145,7 +145,7 @@ async function dadosDoJovem(token) {
   return {
     movimento: 'ejc',
     aniversariantes: jovens.map((j) => ({ id: j.id, nome: limparNome(j.x_name), tipo: 'jovem', conjuge: '', temFoto: Boolean(j.x_tem_foto) })),
-    modelos: modelos.map(modeloParaPagina).filter((m) => m.publico === 'todos' || m.publico === 'jovem')
+    modelos: modelos.map(modeloParaPagina).filter((m) => m.publico === 'jovem')
   };
 }
 
@@ -165,13 +165,15 @@ export async function imagemDoModelo(token, modeloId, qual = 'fundo') {
   const campo = CAMPO_IMAGEM[qual];
   if (!campo) return null;
   const encontristas = await encontristasDoToken(token);
-  if (!encontristas.length && !(await jovensDoToken(token)).length) return null;
+  const ejc = !encontristas.length;
+  if (ejc && !(await jovensDoToken(token)).length) return null;
   const achados = await odooSearchRead(
-    MODELOS_ARTE.MODELO, [campo],
+    MODELOS_ARTE.MODELO, [campo, 'x_publico'],
     ['&', ['id', '=', modeloId], ...dominioModelos(encontristas)],
     { limit: 1 }
   );
   if (!achados.length || !achados[0][campo]) return null;
+  if ((achados[0].x_publico === 'jovem') !== ejc) return null; // modelos do EJC e do ECC não se misturam
   return Buffer.from(achados[0][campo], 'base64');
 }
 

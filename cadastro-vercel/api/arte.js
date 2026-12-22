@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   try {
     const dados = await dadosDaArte(token);
     if (!dados) return json(res, 401, { erro: EXPIRADO }, SEM_CACHE);
-    if (!dados.modelos.length) return json(res, 404, { erro: 'Nenhum modelo de arte ativo no Odoo (Cadastro → Modelos de Arte).' }, SEM_CACHE);
+    if (!dados.modelos.length) return json(res, 404, { erro: dados.movimento === 'ejc' ? 'O EJC ainda não tem modelos de arte. Um administrador precisa cadastrar modelos com "Para" = Só jovem (EJC).' : 'Nenhum modelo de arte ativo no Odoo (Cadastro → Modelos de Arte).' }, SEM_CACHE);
     return json(res, 200, dados, SEM_CACHE);
   } catch (e) {
     console.error('arte:', e);

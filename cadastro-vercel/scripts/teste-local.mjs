@@ -142,15 +142,19 @@ assert.deepEqual(j.aniversariantes, [
   { id: 71, nome: 'Ana', tipo: 'jovem', conjuge: '', temFoto: true },
   { id: 72, nome: 'Pedro', tipo: 'jovem', conjuge: '', temFoto: false }
 ]);
-assert.ok(j.modelos.length && j.modelos.every((m) => ['todos', 'jovem'].includes(m.publico)));
+assert.deepEqual(j.modelos.map((m) => m.id), [3], 'só modelos exclusivos do EJC');
 const consultaEjc = consultasOdoo.find((c) => c.model === 'x_ejc_arte');
 assert.ok(consultaEjc.dominio.some((d) => d[0] === 'x_expira' && d[1] === '>'), 'confere a validade');
-for (const [q, status] of [['modelo=2', 200], ['foto=71', 200], ['foto=72', 404], ['foto=11', 404]]) {
+for (const [q, status] of [['modelo=3', 200], ['modelo=2', 404], ['foto=71', 200], ['foto=72', 404], ['foto=11', 404]]) {
   r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN_EJC}&${q}`);
   assert.equal(r.status, status, q);
 }
 r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN}&foto=71`);
 assert.equal(r.status, 404, 'token do ECC não abre foto do EJC');
+r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN}&modelo=3`);
+assert.equal(r.status, 404, 'token do ECC não abre modelo do EJC');
+r = await fetch(base + '/api/arte?t=' + ARTE_TOKEN);
+assert.ok((await r.json()).modelos.every((m) => m.id !== 3), 'ECC não vê modelo do EJC');
 console.log('ok  arte: jovens do EJC (nome, foto liberada, separado do ECC)');
 
 srv.close();

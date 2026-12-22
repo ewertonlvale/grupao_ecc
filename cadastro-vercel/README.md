@@ -39,7 +39,7 @@ Página que monta a arte dos aniversariantes do dia: fundo fixo do modelo + foto
    e os modelos ativos de **ECC → Cadastro → Modelos de Arte** (`x_modelo_arte`).
    Jovens do EJC: o botão no app EJC cria pedidos temporários em `x_ejc_arte` (nome, token, validade e
    foto liberada). A API lê só esses pedidos, nunca a ficha do jovem; foto de menor só vem com autorização.
-   Para jovens aparecem os modelos com "Para" = Todos ou Jovem.
+   Os modelos do EJC são exclusivos: só os com "Para" = Só jovem (EJC), que o ECC não vê.
 3. As imagens vêm de `/api/arte_imagem`: o fundo sai do Odoo e a foto do casal é baixada do Drive
    pelo servidor. Assim ficam no mesmo domínio e o navegador consegue gerar o PNG.
 4. O usuário escolhe o modelo, ajusta a foto (arrastar e zoom) ou escolhe outra do aparelho,

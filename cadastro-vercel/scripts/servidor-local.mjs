@@ -43,7 +43,11 @@ const MODELOS_ARTE = [
   { id: 2, x_name: 'Confete azul', x_descricao: 'sem foto · até 3 pessoas', x_sequence: 2, x_largura: 1080, x_altura: 1350, x_max_pessoas: 3, x_tem_foto: false,
     x_foto_cx: 0, x_foto_cy: 0, x_foto_largura: 0, x_foto_altura: 0, x_foto_angulo: 0,
     x_nome_cx: 410, x_nome_cy: 615, x_nome_largura: 600, x_nome_altura: 175, x_nome_angulo: 0,
-    x_nome_modo: 'lista', x_nome_linhas: 0, x_nome_fonte: 'Poppins', x_nome_peso: 600, x_nome_cor: '#12487D', x_nome_tam_max: 56, x_nome_tam_min: 26 }
+    x_nome_modo: 'lista', x_nome_linhas: 0, x_nome_fonte: 'Poppins', x_nome_peso: 600, x_nome_cor: '#12487D', x_nome_tam_max: 56, x_nome_tam_min: 26 },
+  { id: 3, x_name: 'Modelo EJC', x_publico: 'jovem', x_descricao: 'com foto · 1 jovem', x_sequence: 3, x_largura: 1080, x_altura: 1080, x_max_pessoas: 1, x_tem_foto: true,
+    x_foto_cx: 540, x_foto_cy: 450, x_foto_largura: 500, x_foto_altura: 500, x_foto_angulo: 0,
+    x_nome_cx: 540, x_nome_cy: 800, x_nome_largura: 800, x_nome_altura: 120, x_nome_angulo: 0,
+    x_nome_modo: 'quebra', x_nome_linhas: 2, x_nome_fonte: 'Fredoka', x_nome_peso: 600, x_nome_cor: '#34499A', x_nome_tam_max: 60, x_nome_tam_min: 30 }
 ];
 // ARTE_MODELOS=arquivo.json troca os 2 modelos de exemplo por registros no formato do Odoo
 // (com x_fundo_arquivo / x_mascara1_arquivo / x_mascara2_arquivo apontando para imagens).
