@@ -91,7 +91,7 @@
       if (f.relation) x.relation = S(f.relation);
       if (f.relation_field) x.relation_field = S(f.relation_field);
       if (f.compute) { x.compute = S(f.compute); x.depends = S(f.depends || ''); x.store = f.store; }
-      if (f.required && !f.compute) x.required = true;
+      if (f.required && !f.compute) { x.required = true; if (f.ttype === 'many2one') x.on_delete = 'restrict'; }
       if (f.ttype === 'monetary') x.currency_field = 'x_currency_id';
       if (f.ttype === 'selection') x.sel = (await ler(ck, 'ir.model.fields.selection', [['field_id', '=', f.id]], ['value', 'name'], { order: 'sequence,id' })).map((s) => [s.value, s.name]);
       const p = PADRAO[f.model + '.' + f.name]; if (p) x.padrao = p;
