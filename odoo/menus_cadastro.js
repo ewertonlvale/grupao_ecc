@@ -4,9 +4,9 @@ window.menusCadastro = async (ck) => {
   const ler = (raiz) => ck('ir.ui.menu', 'search_read', [[['id', 'child_of', raiz]]], { fields: ['name', 'action', 'parent_id', 'group_ids'], ...full });
   const act = (id) => 'ir.actions.act_window,' + id;
   for (const [app, raiz] of [['ECC', 127], ['EJC', 201]]) {
-    const ms = await ler(raiz), cad = ms.filter((m) => m.name === 'Cadastro' && !m.action && m.parent_id && m.parent_id[0] === raiz);
+    const ms = await ler(raiz), cad = ms.filter((m) => m.name === 'Cadastro' && m.parent_id && m.parent_id[0] === raiz);
     if (cad.length !== 1) throw new Error(app + ': menu Cadastro não encontrado');
-    for (const [a, seq] of [[216, 5], [213, 6]]) {
+    for (const [a, seq] of [[216, 3], [213, 4]]) {
       const m = ms.filter((x) => x.action === act(a));
       if (m.length !== 1) throw new Error(app + ': menu da ação ' + a + ' = ' + m.length);
       await ck('ir.ui.menu', 'write', [[m[0].id], { parent_id: cad[0].id, sequence: seq }]); log.push(app + ' ' + m[0].name);
