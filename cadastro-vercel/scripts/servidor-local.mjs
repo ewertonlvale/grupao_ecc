@@ -95,6 +95,7 @@ if (!process.env.REAL) {
     const u = String(url);
     const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
     if (u.startsWith('https://odoo.simulado/jsonrpc')) {
+      if (Number(process.env.RECUSAR) > 0) { process.env.RECUSAR = String(process.env.RECUSAR - 1); return resp({}, 429); }
       const [, , , model, method, args] = JSON.parse(op.body).params.args;
       if (process.env.FALHAR_ODOO && method === 'create') return resp({ error: { message: 'simulado', data: { message: 'Falha simulada' } } });
       if (model === 'x_casal' && casaisFoto.size) {

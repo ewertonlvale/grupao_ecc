@@ -14,7 +14,7 @@ function config() {
 
 export async function odooExecute(model, method, args = [], kwargs = {}) {
   const c = config();
-  const res = await fetch(c.url + '/jsonrpc', {
+  const enviar = () => fetch(c.url + '/jsonrpc', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -28,6 +28,14 @@ export async function odooExecute(model, method, args = [], kwargs = {}) {
     }),
     signal: AbortSignal.timeout(20000)
   });
+
+  // 429 = pedidos demais ao mesmo tempo. O Odoo recusou sem executar: dá para repetir sem duplicar.
+  let res = await enviar();
+  for (const espera of [500, 1200, 2500]) {
+    if (res.status !== 429) break;
+    await new Promise((ok) => setTimeout(ok, espera + Math.random() * 400));
+    res = await enviar();
+  }
 
   if (!res.ok) throw new Error(`Odoo respondeu HTTP ${res.status}`);
   const data = await res.json();

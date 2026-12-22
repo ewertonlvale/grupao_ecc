@@ -229,5 +229,14 @@ assert.equal(casaisFoto.get(7).x_studio_foto, false, 'a rotina diária leva a qu
 assert.equal((await avisar({ _id: 'x' })).status, 400);
 console.log('ok  foto do casal: Odoo → Drive, parada, inválida e falha');
 
+// ---------- Odoo ocupado (429) ----------
+process.env.RECUSAR = '2';
+const quantos = registros.length;
+assert.equal((await postEjc(jovem)).status, 200);
+assert.equal(registros.length, quantos + 1, 'repete sem duplicar');
+process.env.RECUSAR = '5';
+assert.equal((await fetch(base + '/api/opcoes_ejc')).status, 200);
+console.log('ok  Odoo ocupado: tenta de novo');
+
 srv.close();
 console.log('\nTodos os testes passaram.');
