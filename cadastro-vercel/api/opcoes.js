@@ -3,6 +3,7 @@
 
 import { odooSearchRead } from '../lib/odoo.js';
 import { MODELOS } from '../lib/ficha.js';
+import { EMPRESA_EJC } from '../lib/ficha_ejc.js';
 import { json } from '../lib/http.js';
 
 const CAMPOS = ['id', 'x_name', 'display_name'];
@@ -16,7 +17,7 @@ export default async function handler(req, res) {
     const [comunidades, habilidades, pastorais] = await Promise.all([
       odooSearchRead(MODELOS.COMUNIDADE, CAMPOS, [], { order: 'x_name asc' }),
       odooSearchRead(MODELOS.HABILIDADES, CAMPOS, [], { order: 'x_name asc' }),
-      odooSearchRead(MODELOS.PASTORAIS, CAMPOS, [], { order: 'x_name asc' })
+      odooSearchRead(MODELOS.PASTORAIS, CAMPOS, [['x_studio_company_id', '!=', EMPRESA_EJC]], { order: 'x_name asc' })
     ]);
 
     return json(

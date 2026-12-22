@@ -3,6 +3,9 @@ import { texto, bool, dataIso, telefone, ids, validarFoto } from './ficha.js';
 
 export const MODELOS_EJC = { FICHA: 'x_ejc_ficha', HABILIDADES: 'x_ejc_habilidade' };
 
+// O cadastro de pastorais (x_pastoral) é um só no Odoo, separado pela empresa.
+export const EMPRESA_EJC = Number(process.env.ODOO_EMPRESA_EJC) || 10;
+
 /** Data de hoje em Teresina (UTC-3), "AAAA-MM-DD". */
 export const hojeLocal = (agora = new Date()) => new Date(agora.getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
 
@@ -18,11 +21,11 @@ export function validarJovem(body) {
   const d = {
     nome: texto(body.nome, 120), nome_usual: texto(body.nome_usual, 60), profissao: texto(body.profissao, 80),
     rua: texto(body.rua, 150), numero: texto(body.numero, 20), bairro: texto(body.bairro, 80), referencia: texto(body.referencia, 200),
-    mae_nome: texto(body.mae_nome, 120), pai_nome: texto(body.pai_nome, 120), pastorais_texto: texto(body.pastorais_texto, 200),
+    mae_nome: texto(body.mae_nome, 120), pai_nome: texto(body.pai_nome, 120),
     data_nascimento: dataIso(body.data_nascimento),
     telefone: telefone(body.telefone), mae_telefone: telefone(body.mae_telefone), pai_telefone: telefone(body.pai_telefone),
     batizado: bool(body.batizado), eucaristia: bool(body.eucaristia), crismado: bool(body.crismado), pais_ecc: bool(body.pais_ecc),
-    habilidades: ids(body.habilidades), comunidade: parseInt(body.comunidade, 10)
+    habilidades: ids(body.habilidades), pastorais: ids(body.pastorais), comunidade: parseInt(body.comunidade, 10)
   };
   if (!d.nome) erros.push('Nome completo é obrigatório.');
   if (!d.nome_usual) erros.push('Diga como gosta de ser chamado(a).');
@@ -37,6 +40,7 @@ export function validarJovem(body) {
 
   const n = parseInt(String(body.encontro_numero ?? '').replace(/\D/g, ''), 10);
   d.encontro_numero = n > 0 && n < 1000 ? n : 0;
+  if (!d.encontro_numero) erros.push('Informe o número do encontro que você fez.');
 
   d.menor = Boolean(d.data_nascimento) && idade(d.data_nascimento) < 18;
   if (d.menor) {
@@ -56,9 +60,10 @@ export function validarJovem(body) {
 
 export function montarFicha(d, fotoBase64, hoje = hojeLocal()) {
   const r = { x_name: d.nome };
-  for (const c of ['nome_usual', 'data_nascimento', 'telefone', 'profissao', 'rua', 'numero', 'bairro', 'referencia', 'mae_nome', 'mae_telefone', 'pai_nome', 'pai_telefone', 'pastorais_texto', 'batizado', 'eucaristia', 'crismado', 'pais_ecc', 'comunidade']) r['x_' + c] = d[c] || false;
-  if (d.encontro_numero) r.x_encontro_numero = d.encontro_numero;
+  for (const c of ['nome_usual', 'data_nascimento', 'telefone', 'profissao', 'rua', 'numero', 'bairro', 'referencia', 'mae_nome', 'mae_telefone', 'pai_nome', 'pai_telefone', 'batizado', 'eucaristia', 'crismado', 'pais_ecc', 'comunidade']) r['x_' + c] = d[c] || false;
+  r.x_encontro_numero = d.encontro_numero;
   if (d.habilidades.length) r.x_habilidades = [[6, 0, d.habilidades]];
+  if (d.pastorais.length) r.x_pastorais = [[6, 0, d.pastorais]];
   if (d.menor) Object.assign(r, { x_responsavel_nome: d.responsavel_nome, x_responsavel_telefone: d.responsavel_telefone, x_autoriza_dados: true, x_autoriza_foto: d.autoriza_foto, x_autorizacao_data: hoje });
   if (fotoBase64) r.x_foto = fotoBase64; // fica no Odoo, sem link público
   return r;

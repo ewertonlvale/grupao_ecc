@@ -160,11 +160,12 @@ console.log('ok  arte: jovens do EJC (nome, foto liberada, separado do ECC)');
 
 // ---------- ficha do jovem (EJC) ----------
 const postEjc = (body) => fetch(base + '/api/cadastro_ejc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-const jovem = { nome: ' Ana  Souza ', nome_usual: 'Aninha', data_nascimento: '2000-01-15', telefone: '(86) 98888-7777', profissao: 'Estudante', batizado: true, rua: 'Rua A', numero: '10', bairro: 'Centro', comunidade: '2', habilidades: ['1'], encontro_numero: '14º', pais_ecc: true, website: '', foto_base64: valido.foto_base64 };
+const jovem = { nome: ' Ana  Souza ', nome_usual: 'Aninha', data_nascimento: '2000-01-15', telefone: '(86) 98888-7777', profissao: 'Estudante', batizado: true, rua: 'Rua A', numero: '10', bairro: 'Centro', comunidade: '2', habilidades: ['1'], encontro_numero: '14º', pastorais: ['2', 'x'], pais_ecc: true, website: '', foto_base64: valido.foto_base64 };
 assert.equal(idade('2008-12-23', '2026-12-22'), 17);
 assert.equal(idade('2008-12-22', '2026-12-22'), 18);
 r = await fetch(base + '/api/opcoes_ejc');
 assert.deepEqual((await r.json()).habilidades, [{ id: 1, nome: 'Cantar' }, { id: 2, nome: 'Tocar violão' }]);
+assert.deepEqual(consultasOdoo.filter((c) => c.model === 'x_pastoral').map((c) => c.dominio), [[['x_studio_company_id', '!=', 10]], [['x_studio_company_id', '=', 10]]], 'cada formulário com as suas pastorais');
 let nf = fotos.length;
 r = await postEjc(jovem);
 assert.equal(r.status, 200);
@@ -173,6 +174,8 @@ assert.equal(e.model, 'x_ejc_ficha');
 assert.equal(e.valores.x_name, 'Ana Souza');
 assert.equal(e.valores.x_encontro_numero, 14);
 assert.equal(e.valores.x_comunidade, 2);
+assert.deepEqual(e.valores.x_pastorais, [[6, 0, [2]]]);
+assert.equal((await postEjc({ ...jovem, encontro_numero: '' })).status, 422, 'encontro é obrigatório');
 assert.equal(e.valores.x_foto, valido.foto_base64);
 assert.equal(e.valores.x_responsavel_nome, undefined);
 assert.equal(fotos.length, nf, 'foto do jovem não vai para o Drive');

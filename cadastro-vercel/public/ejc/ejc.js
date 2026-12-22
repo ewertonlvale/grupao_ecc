@@ -28,7 +28,7 @@
 
     validar: function (sec, h) {
       if (sec.dataset.etapa === 'familia' && menor(h) && !marcado(h, 'autoriza_dados')) return 'Para menores de 18 anos, o responsável precisa autorizar o uso dos dados.';
-      if (sec.dataset.etapa === 'ejc' && h.simNao('fez_encontro') === 'Sim' && h.textoDe('encontro_numero') && !/^\d{1,3}\D?$/.test(h.textoDe('encontro_numero'))) return 'Informe só o número do encontro, por exemplo 14.';
+      if (sec.dataset.etapa === 'ejc' && !/^0*[1-9]\d{0,2}\D?$/.test(h.textoDe('encontro_numero'))) return 'Informe só o número do encontro, por exemplo 14.';
       return '';
     },
 
@@ -39,12 +39,11 @@
       if (marcado(h, 'crismado')) s.push('Crisma');
       var familia = [['Mãe', [t('mae_nome'), t('mae_telefone')].filter(Boolean).join(', ') || 'Não informado'], ['Pai', [t('pai_nome'), t('pai_telefone')].filter(Boolean).join(', ') || 'Não informado'], ['Pais no ECC', h.simNao('pais_ecc')]];
       if (menor(h)) familia.unshift(['Responsável', t('responsavel_nome') + ', ' + t('responsavel_telefone')], ['Uso dos dados', 'Autorizado'], ['Uso da foto', marcado(h, 'autoriza_foto') ? 'Autorizado' : 'Não autorizado']);
-      var fez = h.simNao('fez_encontro') === 'Sim';
       var blocos = [
         { etapa: 'voce', titulo: 'Você', itens: [['Nome', t('nome')], ['Chamado(a) de', t('nome_usual')], ['Nascimento', t('data_nascimento')], ['Celular', ou(t('telefone'))], ['Ocupação', ou(t('profissao'))], ['Sacramentos', s.join(', ') || 'Nenhum marcado']] },
         { etapa: 'familia', titulo: 'Família', itens: familia },
         { etapa: 'endereco', titulo: 'Endereço', itens: [['Endereço', t('rua') + ', ' + t('numero')], ['Bairro', t('bairro')], ['Referência', t('referencia') || 'Não informada'], ['Comunidade', sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '']] },
-        { etapa: 'ejc', titulo: 'Caminhada no EJC', itens: [['Fez o encontro', fez ? 'Sim' + (t('encontro_numero') ? ' (' + t('encontro_numero') + ')' : '') : 'Ainda não'], ['Habilidades', h.marcados('habilidades').join(', ') || 'Nenhuma marcada'], ['Pastorais', ou(t('pastorais_texto'))]] }
+        { etapa: 'ejc', titulo: 'Caminhada no EJC', itens: [['Encontro que fez', t('encontro_numero')], ['Habilidades', h.marcados('habilidades').join(', ') || 'Nenhuma marcada'], ['Pastorais', h.marcados('atuacao_pastoral').join(', ') || 'Nenhuma marcada']] }
       ];
       if (fotoLiberada(h)) blocos.push({ etapa: 'foto', titulo: 'Sua foto', foto: true });
       return blocos;
@@ -52,12 +51,12 @@
 
     payload: function (c, h) {
       var p = {};
-      ['nome', 'nome_usual', 'telefone', 'profissao', 'rua', 'numero', 'bairro', 'referencia', 'comunidade', 'mae_nome', 'mae_telefone', 'pai_nome', 'pai_telefone', 'pastorais_texto'].forEach(function (k) { p[k] = c[k]; });
+      ['nome', 'nome_usual', 'telefone', 'profissao', 'rua', 'numero', 'bairro', 'referencia', 'comunidade', 'mae_nome', 'mae_telefone', 'pai_nome', 'pai_telefone', 'encontro_numero'].forEach(function (k) { p[k] = c[k]; });
       ['batizado', 'eucaristia', 'crismado'].forEach(function (k) { p[k] = !!c[k]; });
       p.data_nascimento = h.dataParaIso(c.data_nascimento);
       p.pais_ecc = c.pais_ecc === 'true';
       p.habilidades = c.habilidades || [];
-      p.encontro_numero = c.fez_encontro === 'true' ? c.encontro_numero : '';
+      p.pastorais = c.atuacao_pastoral || [];
       if (menor(h)) {
         p.responsavel_nome = c.responsavel_nome;
         p.responsavel_telefone = c.responsavel_telefone;

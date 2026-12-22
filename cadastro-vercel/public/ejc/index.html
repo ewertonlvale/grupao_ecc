@@ -146,26 +146,20 @@
 
       <section class="etapa" data-etapa="ejc" data-titulo="Caminhada no EJC" hidden>
         <h1>Sua caminhada no EJC</h1>
-        <fieldset class="grupo">
-          <legend>Você já fez o encontro?</legend>
-          <div class="escolha">
-            <label><input type="radio" name="fez_encontro" value="true"><span>Sim</span></label>
-            <label><input type="radio" name="fez_encontro" value="false" checked><span>Ainda não</span></label>
-          </div>
-          <div class="campo condicional" data-se="fez_encontro=true">
-            <label for="encontro_numero">Qual número? <span class="opcional">(opcional)</span></label>
-            <input id="encontro_numero" name="encontro_numero" type="text" inputmode="numeric" maxlength="4" placeholder="Ex.: 14">
-          </div>
-        </fieldset>
+        <div class="campo">
+          <label for="encontro_numero">Qual encontro você fez?</label>
+          <input id="encontro_numero" name="encontro_numero" type="text" inputmode="numeric" required maxlength="4" placeholder="Ex.: 14" aria-describedby="dicaEncontro">
+          <p class="dica" id="dicaEncontro">Só o número. Se não lembrar, pergunte à coordenação do EJC.</p>
+        </div>
         <fieldset class="grupo">
           <legend>Suas habilidades <span class="opcional">(opcional)</span></legend>
           <p class="dica">Marque o que você sabe fazer e pode oferecer nas atividades do EJC.</p>
           <div class="fichas" id="habilidades"><p class="carregando">Carregando…</p></div>
         </fieldset>
-        <div class="campo">
-          <label for="pastorais_texto">Participa de alguma pastoral ou grupo? <span class="opcional">(opcional)</span></label>
-          <input id="pastorais_texto" name="pastorais_texto" type="text" maxlength="200" placeholder="Ex.: catequese, ministério de música">
-        </div>
+        <fieldset class="grupo">
+          <legend>Pastorais de que participa <span class="opcional">(opcional)</span></legend>
+          <div class="fichas" id="pastorais"><p class="carregando">Carregando…</p></div>
+        </fieldset>
       </section>
 
       <section class="etapa" data-etapa="foto" data-titulo="Sua foto" hidden>
