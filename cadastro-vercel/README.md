@@ -69,8 +69,8 @@ moldura**, cadastre em Modelos de Arte e ajuste as áreas da foto e do nome (px 
 
 | Variável | Valor |
 |---|---|
-| `ODOO_URL` | `https://ecc-pnscaparecida.odoo.com` |
-| `ODOO_DATABASE` | `ecc-pnscaparecida` |
+| `ODOO_URL` | `https://comcristo.odoo.com` |
+| `ODOO_DATABASE` | `comcristo` |
 | `ODOO_UID` | `6` |
 | `ODOO_API_KEY` | chave da API do Odoo (a mesma das propriedades do Apps Script) |
 | `DRIVE_PASTA_ID` | ID da pasta de fotos (o mesmo do Apps Script) |
