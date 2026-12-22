@@ -92,7 +92,7 @@ window.telasEJC = async (ck) => {
   const grupo = async (name, sequence) => { const a = menus.find((m) => m.name === name && !m.action && m.parent_id && m.parent_id[0] === 201); return a ? a.id : um(await ck('ir.ui.menu', 'create', [{ name, sequence, parent_id: 201 }])); };
   const gJ = await grupo('Jovens', 1), gE = await grupo('Encontro', 3);
   const poe = (acao, parent_id, sequence, name) => ck('ir.ui.menu', 'write', [[porAcao(acao)], { parent_id, sequence, ...(name ? { name } : {}) }]);
-  await poe(398, gJ, 1); await poe(399, gJ, 3); await poe(401, gJ, 4); await poe(216, gJ, 5); await poe(213, gJ, 6);
+  await poe(398, gJ, 1); await poe(399, gJ, 3); await poe(401, gJ, 4); const gC = menus.find((m) => m.name === 'Cadastro').id; await poe(216, gC, 5); await poe(213, gC, 6);
   await poe(408, 201, 2); await poe(400, gE, 1); await poe(402, gE, 2, 'Equipes de Trabalho'); await poe(403, menus.find((m) => m.name === 'Cadastro').id, 1, 'Tipo de Equipe');
   return log;
 };
