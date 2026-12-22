@@ -8,6 +8,8 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const UPLOAD_URL = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,size';
 const FILES_URL = 'https://www.googleapis.com/drive/v3/files';
 
+const EXTENSAO = { 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic' };
+
 let tokenCache = { value: null, expiresAt: 0 };
 
 export function driveConfigurado() {
@@ -57,18 +59,18 @@ export function nomeArquivoFoto(nomeCasal, agora = new Date()) {
 }
 
 /**
- * Envia um JPEG para a pasta configurada e deixa público para leitura.
+ * Envia uma imagem (JPEG, salvo indicação) para a pasta configurada e deixa público para leitura.
  * @returns {Promise<{fileId: string, url: string}>}
  */
-export async function enviarFoto(jpegBuffer, nomeArquivo) {
+export async function enviarFoto(jpegBuffer, nomeArquivo, tipo = 'image/jpeg') {
   const token = await accessToken();
   const boundary = 'ecc' + Math.random().toString(36).slice(2);
-  const meta = { name: nomeArquivo, parents: [process.env.DRIVE_PASTA_ID], mimeType: 'image/jpeg' };
+  const meta = { name: nomeArquivo.replace(/jpg$/, EXTENSAO[tipo] || 'jpg'), parents: [process.env.DRIVE_PASTA_ID], mimeType: tipo };
 
   const corpo = Buffer.concat([
     Buffer.from(
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n` +
-      `--${boundary}\r\nContent-Type: image/jpeg\r\n\r\n`
+      `--${boundary}\r\nContent-Type: ${tipo}\r\n\r\n`
     ),
     jpegBuffer,
     Buffer.from(`\r\n--${boundary}--`)

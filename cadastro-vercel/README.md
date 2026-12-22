@@ -141,3 +141,9 @@ Projeto Vercel com **Root Directory = `cadastro-vercel`** e Framework Preset *Ot
   Com isso não sobram fotos de quem desistiu no meio.
 - Proteções: campo isca contra robôs, bloqueio de envio vindo de outros sites,
   validação de tamanho e formato de todos os campos no servidor.
+
+## Troca de foto pela ficha do casal (Odoo)
+
+Ao preencher "Trocar foto" / "Adicionar foto" no casal, a automação do Odoo "ECC - Casal: enviar foto ao Google Drive"
+avisa `POST /api/foto_casal`. A função leva a foto à pasta do Drive, grava `x_studio_url_foto` e limpa `x_studio_foto`.
+Uma vez por dia (`vercel.json`) ela repete para as fotos que ficaram paradas. Substitui o Google Script.

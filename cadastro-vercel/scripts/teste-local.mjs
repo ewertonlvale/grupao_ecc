@@ -1,6 +1,6 @@
 // Testes das funções com Odoo e Drive simulados: node scripts/teste-local.mjs
 import assert from 'node:assert/strict';
-import { iniciar, registros, fotos, consultasOdoo, ARTE_TOKEN, ARTE_TOKEN_UM, ARTE_TOKEN_EJC } from './servidor-local.mjs';
+import { iniciar, casaisFoto, registros, fotos, consultasOdoo, ARTE_TOKEN, ARTE_TOKEN_UM, ARTE_TOKEN_EJC } from './servidor-local.mjs';
 import { idade } from '../lib/ficha_ejc.js';
 import { limparNome, idArquivoDrive, agoraOdoo } from '../lib/arte.js';
 
@@ -193,6 +193,37 @@ nf = registros.length;
 await postEjc({ ...jovem, website: 'x' });
 assert.equal(registros.length, nf);
 console.log('ok  EJC: ficha do jovem, responsável e foto de menor');
+
+// ---------- foto trocada na ficha do casal, no Odoo ----------
+const b64 = (...b) => Buffer.from([...b, ...Array(12).fill(1)]).toString('base64');
+const JPG = b64(0xff, 0xd8, 0xff, 0xe0), PNG = b64(0x89, 0x50, 0x4e, 0x47);
+const avisar = (corpo) => fetch(base + '/api/foto_casal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+casaisFoto.set(7, { id: 7, x_name: 'Zé & Cida', x_studio_foto: PNG });
+casaisFoto.set(8, { id: 8, x_name: 'Parada', x_studio_foto: JPG });
+casaisFoto.demora = 1;
+r = await avisar({ _id: 7, _model: 'x_casal' });
+assert.equal(r.status, 200);
+assert.match(casaisFoto.get(7).x_studio_url_foto, /thumbnail\?id=arquivo\d+&sz=w800$/);
+assert.equal(casaisFoto.get(7).x_studio_foto, false);
+assert.equal(casaisFoto.get(8).x_studio_foto, false, 'leva também a que estava parada');
+const enviada = fotos.filter((f) => f.meta?.name.includes('ze_cida')).at(-1).meta;
+assert.equal(enviada.mimeType, 'image/png');
+assert.match(enviada.name, /\.png$/);
+casaisFoto.get(7).x_studio_foto = Buffer.from('%PDF-1.4 nao e imagem').toString('base64');
+const linkAntes = casaisFoto.get(7).x_studio_url_foto;
+await avisar({ _id: 7 });
+assert.equal(casaisFoto.get(7).x_studio_foto, false);
+assert.equal(casaisFoto.get(7).x_studio_url_foto, linkAntes, 'arquivo que não é imagem não troca a foto');
+process.env.FALHAR_ODOO = '1';
+casaisFoto.get(7).x_studio_foto = JPG;
+assert.equal((await avisar({ _id: 7 })).status, 502);
+assert.equal(fotos.at(-1).acao, 'PATCH', 'falha no Odoo manda a foto para a lixeira');
+delete process.env.FALHAR_ODOO;
+assert.equal(casaisFoto.get(7).x_studio_foto, JPG, 'continua pendente');
+assert.equal((await fetch(base + '/api/foto_casal')).status, 200);
+assert.equal(casaisFoto.get(7).x_studio_foto, false, 'a rotina diária leva a que falhou');
+assert.equal((await avisar({ _id: 'x' })).status, 400);
+console.log('ok  foto do casal: Odoo → Drive, parada, inválida e falha');
 
 srv.close();
 console.log('\nTodos os testes passaram.');

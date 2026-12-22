@@ -10,6 +10,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
+export const casaisFoto = new Map();
 export const registros = [];
 export const fotos = [];
 
@@ -96,6 +97,16 @@ if (!process.env.REAL) {
     if (u.startsWith('https://odoo.simulado/jsonrpc')) {
       const [, , , model, method, args] = JSON.parse(op.body).params.args;
       if (process.env.FALHAR_ODOO && method === 'create') return resp({ error: { message: 'simulado', data: { message: 'Falha simulada' } } });
+      if (model === 'x_casal' && casaisFoto.size) {
+        if (method === 'search_read') {
+          const porId = args[0].find((t) => t[0] === 'id');
+          if (casaisFoto.demora > 0) { casaisFoto.demora--; return resp({ result: [] }); }
+          return resp({ result: [...casaisFoto.values()].filter((c) => c.x_studio_foto && (porId[1] === '=' ? c.id === porId[2] : c.id !== porId[2])) });
+        }
+        if (process.env.FALHAR_ODOO) return resp({ error: { message: 'simulado' } });
+        Object.assign(casaisFoto.get(args[0][0]), args[1]);
+        return resp({ result: true });
+      }
       if (method === 'search_read') {
         consultasOdoo.push({ model, dominio: args[0] });
         const arte = simularArte(model, args, JSON.parse(op.body).params.args[6] || {});
