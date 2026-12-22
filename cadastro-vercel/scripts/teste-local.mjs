@@ -1,6 +1,6 @@
 // Testes das funções com Odoo e Drive simulados: node scripts/teste-local.mjs
 import assert from 'node:assert/strict';
-import { iniciar, registros, fotos, consultasOdoo, ARTE_TOKEN, ARTE_TOKEN_UM } from './servidor-local.mjs';
+import { iniciar, registros, fotos, consultasOdoo, ARTE_TOKEN, ARTE_TOKEN_UM, ARTE_TOKEN_EJC } from './servidor-local.mjs';
 import { limparNome, idArquivoDrive, agoraOdoo } from '../lib/arte.js';
 
 const srv = await iniciar(3999);
@@ -133,6 +133,25 @@ assert.equal(r.status, 404, 'casal sem foto');
 r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN_UM}&foto=11`);
 assert.equal(r.status, 404, 'foto de outra pessoa que não está no token');
 console.log('ok  arte: imagens só para quem está no token');
+
+r = await fetch(base + '/api/arte?t=' + ARTE_TOKEN_EJC);
+j = await r.json();
+assert.equal(r.status, 200, JSON.stringify(j));
+assert.equal(j.movimento, 'ejc');
+assert.deepEqual(j.aniversariantes, [
+  { id: 71, nome: 'Ana', tipo: 'jovem', conjuge: '', temFoto: true },
+  { id: 72, nome: 'Pedro', tipo: 'jovem', conjuge: '', temFoto: false }
+]);
+assert.ok(j.modelos.length && j.modelos.every((m) => ['todos', 'jovem'].includes(m.publico)));
+const consultaEjc = consultasOdoo.find((c) => c.model === 'x_ejc_arte');
+assert.ok(consultaEjc.dominio.some((d) => d[0] === 'x_expira' && d[1] === '>'), 'confere a validade');
+for (const [q, status] of [['modelo=2', 200], ['foto=71', 200], ['foto=72', 404], ['foto=11', 404]]) {
+  r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN_EJC}&${q}`);
+  assert.equal(r.status, status, q);
+}
+r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN}&foto=71`);
+assert.equal(r.status, 404, 'token do ECC não abre foto do EJC');
+console.log('ok  arte: jovens do EJC (nome, foto liberada, separado do ECC)');
 
 srv.close();
 console.log('\nTodos os testes passaram.');

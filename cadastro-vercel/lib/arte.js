@@ -9,7 +9,8 @@ import { driveConfigurado, baixarArquivo } from './drive.js';
 
 export const MODELOS_ARTE = {
   ENCONTRISTA: 'x_encontrista',
-  MODELO: 'x_modelo_arte'
+  MODELO: 'x_modelo_arte',
+  PEDIDO_EJC: 'x_ejc_arte'
 };
 
 const TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -52,6 +53,21 @@ export async function encontristasDoToken(token) {
   );
 }
 
+/**
+ * Jovens do EJC que têm este token ainda válido.
+ * Vêm de um pedido temporário (x_ejc_arte) com só o nome e a foto liberada: o usuário
+ * da API não acessa a ficha do jovem. O Odoo já retém a foto de menor sem autorização.
+ */
+export async function jovensDoToken(token) {
+  if (!tokenValido(token)) return [];
+  return odooSearchRead(
+    MODELOS_ARTE.PEDIDO_EJC,
+    ['x_name', 'x_tem_foto'],
+    [['x_token', '=', token], ['x_expira', '>', agoraOdoo()]],
+    { limit: 20 }
+  );
+}
+
 function dominioModelos(encontristas) {
   const grupos = [...new Set(encontristas.map((e) => id(e.x_studio_company_id)).filter(Boolean))];
   return ['&', ['x_active', '=', true], '|', ['x_company_id', '=', false], ['x_company_id', 'in', grupos]];
@@ -66,7 +82,7 @@ function modeloParaPagina(m) {
     largura: n(m.x_largura, 1080),
     altura: n(m.x_altura, 1080),
     max_pessoas: Math.max(1, n(m.x_max_pessoas, 1)),
-    publico: ['marido', 'esposa'].includes(m.x_publico) ? m.x_publico : 'todos',
+    publico: ['marido', 'esposa', 'jovem'].includes(m.x_publico) ? m.x_publico : 'todos',
     // Vagas de foto. Cada uma tem o retângulo para enquadrar a foto e, se houver,
     // uma máscara (PNG) com o formato exato da área visível da moldura.
     fotos: !m.x_tem_foto ? [] : [
@@ -98,7 +114,7 @@ function modeloParaPagina(m) {
  */
 export async function dadosDaArte(token) {
   const encontristas = await encontristasDoToken(token);
-  if (!encontristas.length) return null;
+  if (!encontristas.length) return dadosDoJovem(token);
 
   const casais = [...new Set(encontristas.map((e) => id(e.x_studio_casal)).filter(Boolean))];
   const [membros, modelos] = await Promise.all([
@@ -119,7 +135,18 @@ export async function dadosDaArte(token) {
     };
   });
 
-  return { aniversariantes, modelos: modelos.map(modeloParaPagina) };
+  return { movimento: 'ecc', aniversariantes, modelos: modelos.map(modeloParaPagina).filter((m) => m.publico !== 'jovem') };
+}
+
+async function dadosDoJovem(token) {
+  const jovens = await jovensDoToken(token);
+  if (!jovens.length) return null;
+  const modelos = await odooSearchRead(MODELOS_ARTE.MODELO, CAMPOS_MODELO, dominioModelos([]), { order: 'x_sequence asc, id asc', limit: 50 });
+  return {
+    movimento: 'ejc',
+    aniversariantes: jovens.map((j) => ({ id: j.id, nome: limparNome(j.x_name), tipo: 'jovem', conjuge: '', temFoto: Boolean(j.x_tem_foto) })),
+    modelos: modelos.map(modeloParaPagina).filter((m) => m.publico === 'todos' || m.publico === 'jovem')
+  };
 }
 
 /** Descobre o tipo da imagem pelos primeiros bytes. */
@@ -138,7 +165,7 @@ export async function imagemDoModelo(token, modeloId, qual = 'fundo') {
   const campo = CAMPO_IMAGEM[qual];
   if (!campo) return null;
   const encontristas = await encontristasDoToken(token);
-  if (!encontristas.length) return null;
+  if (!encontristas.length && !(await jovensDoToken(token)).length) return null;
   const achados = await odooSearchRead(
     MODELOS_ARTE.MODELO, [campo],
     ['&', ['id', '=', modeloId], ...dominioModelos(encontristas)],
@@ -157,9 +184,21 @@ export function idArquivoDrive(url) {
   return m ? m[1] : null;
 }
 
-/** Foto do casal de um dos encontristas do token, baixada do Drive pelo servidor. */
+/** Foto do jovem, guardada no próprio Odoo. */
+async function fotoDoJovem(token, pedidoId) {
+  if (!tokenValido(token)) return null;
+  const achados = await odooSearchRead(
+    MODELOS_ARTE.PEDIDO_EJC, ['x_foto'],
+    [['id', '=', pedidoId], ['x_token', '=', token], ['x_expira', '>', agoraOdoo()]],
+    { limit: 1 }
+  );
+  return achados[0]?.x_foto ? Buffer.from(achados[0].x_foto, 'base64') : null;
+}
+
+/** Foto do casal (Drive) ou do jovem (Odoo) de um dos aniversariantes do token. */
 export async function fotoDoEncontrista(token, encontristaId) {
   const encontristas = await encontristasDoToken(token);
+  if (!encontristas.length) return fotoDoJovem(token, encontristaId);
   const e = encontristas.find((x) => x.id === encontristaId);
   if (!e || !e.x_studio_casal_foto) return null;
 

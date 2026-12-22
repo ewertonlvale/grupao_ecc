@@ -28,6 +28,7 @@
   let ajustes = [];            // por vaga: { zoom, ox, oy }
 
   const modelo = () => dados.modelos.find((m) => m.id === modeloId) || dados.modelos[0];
+  const ejc = () => dados?.movimento === 'ejc';
   const pessoa = (id) => dados.aniversariantes.find((a) => a.id === id);
   const pessoaDaFoto = () => marcados[0];
   // A foto escolhida para a vaga 1 vale também para as outras, até que cada uma seja trocada.
@@ -247,7 +248,7 @@
       const forte = document.createElement('strong');
       forte.textContent = a.nome;
       const det = document.createElement('small');
-      det.textContent = (a.tipo === 'esposa' ? 'Esposa' : 'Marido') + (a.conjuge ? ' · cônjuge: ' + a.conjuge : '') +
+      det.textContent = (a.tipo === 'jovem' ? 'Jovem' : a.tipo === 'esposa' ? 'Esposa' : 'Marido') + (a.conjuge ? ' · cônjuge: ' + a.conjuge : '') +
         (m.fotos.length ? (a.temFoto ? ' · com foto' : ' · sem foto no cadastro') : '');
       txt.append(forte, det);
       rotulo.append(inp, txt);
@@ -289,14 +290,14 @@
     const a = pessoa(pessoaDaFoto());
     const qual = m.fotos.length > 1 ? `Foto ${vagaAtiva + 1}: ` : '';
     if (fotosEscolhidas[`${a?.id}:${vagaAtiva}`] || fotosEscolhidas[`${a?.id}:0`]) $('notaFoto').textContent = qual + 'usando a foto escolhida no aparelho (ela não é salva no cadastro).';
-    else if (fotosCadastro[a?.id]) $('notaFoto').textContent = qual + 'foto do cadastro do casal.';
+    else if (fotosCadastro[a?.id]) $('notaFoto').textContent = qual + (ejc() ? 'foto do cadastro do jovem.' : 'foto do cadastro do casal.');
     else if (a?.temFoto) $('notaFoto').textContent = 'A foto do cadastro não pôde ser carregada. Escolha uma do aparelho.';
-    else $('notaFoto').textContent = 'Este casal ainda não tem foto no cadastro. Escolha uma do aparelho.';
+    else $('notaFoto').textContent = ejc() ? 'Este jovem não tem foto liberada no cadastro. Escolha uma do aparelho, com autorização.' : 'Este casal ainda não tem foto no cadastro. Escolha uma do aparelho.';
     $('dica').textContent = img
       ? (m.fotos.length > 1
         ? 'Toque numa das fotos da prévia para escolher qual ajustar. Arraste para enquadrar e use o zoom.'
         : 'Arraste a foto na prévia para enquadrar. Use o zoom (ou dois dedos) para aproximar.')
-      : 'Escolha uma foto do casal para aparecer na moldura.';
+      : (ejc() ? 'Escolha uma foto do jovem para aparecer na moldura.' : 'Escolha uma foto do casal para aparecer na moldura.');
   }
 
   function atualizarNomes() {
@@ -485,6 +486,11 @@
     }
     if (!r.ok) return erro(j.erro || 'Não foi possível abrir a arte.');
     dados = j;
+    if (ejc()) {
+      document.title = 'Arte de aniversário · EJC';
+      $('subtitulo').textContent = 'EJC da Paróquia N. Sra. da Conceição Aparecida';
+      $('tituloFoto').textContent = 'Foto do jovem';
+    }
 
     const t = encodeURIComponent(token);
     const fontesUsadas = [...new Set(dados.modelos.map((m) => fonte(m.nome_area, 40)))];

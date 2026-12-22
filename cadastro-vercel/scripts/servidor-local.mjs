@@ -19,6 +19,7 @@ export const fotos = [];
 // aponte ARTE_FUNDOS="fundo1.jpg,fundo2.jpg" e ARTE_FOTO="foto.jpg" para arquivos da máquina.
 export const ARTE_TOKEN = '11111111-1111-4111-8111-111111111111';
 export const ARTE_TOKEN_UM = '22222222-2222-4222-8222-222222222222';
+export const ARTE_TOKEN_EJC = '44444444-4444-4444-8444-444444444444';
 const JPEG_MINIMO = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAQABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD0CiiitjI//9k=';
 const lerOu = (caminho) => { try { return caminho ? readFileSync(caminho).toString('base64') : JPEG_MINIMO; } catch { return JPEG_MINIMO; } };
 const fundosArte = (process.env.ARTE_FUNDOS || '').split(',');
@@ -29,6 +30,10 @@ const ENCONTRISTAS = [
   { id: 22, x_name: 'Adão', x_studio_tipo: 'MARIDO', x_studio_casal: [8, 'Adão e Bernardina'], x_studio_casal_foto: false, x_studio_company_id: [1, 'ECC Aparecida'] },
   { id: 31, x_name: 'Nonato', x_studio_tipo: 'MARIDO', x_studio_casal: [9, 'Nonato e Adelaide'], x_studio_casal_foto: false, x_studio_company_id: [1, 'ECC Aparecida'], token: ARTE_TOKEN_UM },
   { id: 32, x_name: 'Adelaide', x_studio_tipo: 'ESPOSA', x_studio_casal: [9, 'Nonato e Adelaide'], x_studio_casal_foto: false, x_studio_company_id: [1, 'ECC Aparecida'] }
+];
+const PEDIDOS_EJC = [
+  { id: 71, x_name: 'Ana (Aninha)', x_tem_foto: true, x_foto: JPEG_MINIMO, token: ARTE_TOKEN_EJC },
+  { id: 72, x_name: 'Pedro', x_tem_foto: false, x_foto: false, token: ARTE_TOKEN_EJC }
 ];
 const MODELOS_ARTE = [
   { id: 1, x_name: 'Polaroid azul', x_descricao: 'com foto · 1 pessoa', x_sequence: 1, x_largura: 1080, x_altura: 1080, x_max_pessoas: 1, x_tem_foto: true,
@@ -54,6 +59,11 @@ function simularArte(model, args, kwargs) {
     const casal = termo('x_studio_casal');
     if (casal) return ENCONTRISTAS.filter((e) => casal[2].includes(e.x_studio_casal[0])).map(escolher);
     return [];
+  }
+  if (model === 'x_ejc_arte') {
+    const tok = termo('x_token');
+    const porId = termo('id');
+    return PEDIDOS_EJC.filter((p) => tok && p.token === tok[2] && (!porId || p.id === porId[2])).map(escolher);
   }
   if (model === 'x_modelo_arte') {
     const porId = termo('id');
