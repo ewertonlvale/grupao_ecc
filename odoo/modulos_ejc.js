@@ -84,7 +84,7 @@
     await campo('x_ejc_encontro', 'x_exercicio', 'Exercício', 'many2one', { relation: 'x_ejc_exercicio' });
     const campos = await ler(ck, 'ir.model.fields', [['model', 'in', FIN], ['state', '=', 'manual']], ['model', 'name', 'field_description', 'ttype', 'relation', 'relation_field', 'compute', 'depends', 'store', 'required'], { order: 'id' });
     const PULA = ['x_name', 'x_active', 'x_studio_sequence', 'x_studio_company_id', 'x_studio_currency_id', 'x_studio_casal', 'x_studio_grupao_ids'];
-    const peso = (f) => (f.compute ? (f.store && f.ttype === 'many2one' ? 1.5 : 3) : f.ttype === 'one2many' ? 2 : f.ttype === 'many2one' ? 1 : 0);
+    const peso = (f) => (f.compute ? (f.name === 'x_studio_exercicio' ? 1.5 : 3) : f.ttype === 'one2many' ? 2 : f.ttype === 'many2one' ? 1 : 0);
     const PADRAO = { 'x_exercicio_financeiro.x_studio_situacao': 'aberto', 'x_lancamento_financeiro.x_studio_tipo': 'entrada', 'x_caixa_financeiro.x_studio_tipo': 'dinheiro' };
     for (const f of campos.filter((c) => !PULA.includes(c.name)).sort((a, b) => peso(a) - peso(b) || a.id - b.id)) {
       const x = {};
