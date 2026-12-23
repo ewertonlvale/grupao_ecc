@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { iniciar, registros, consultasOdoo, ARTE_TOKEN, ARTE_TOKEN_UM, ARTE_TOKEN_EJC } from './servidor-local.mjs';
 import { idade } from '../lib/ficha_ejc.js';
-import { limparNome, idArquivoDrive, agoraOdoo } from '../lib/arte.js';
+import { limparNome, agoraOdoo } from '../lib/arte.js';
 
 const srv = await iniciar(3999);
 const base = 'http://localhost:3999';
@@ -87,8 +87,6 @@ console.log('ok  falha no Odoo avisa e não perde o formulário');
 
 // ---------- arte de aniversário ----------
 assert.equal(limparNome('Teófilo  (Irland) '), 'Teófilo');
-assert.equal(idArquivoDrive('https://drive.google.com/thumbnail?id=1AbC_def-GHIjkl&sz=w800'), '1AbC_def-GHIjkl');
-assert.equal(idArquivoDrive('https://drive.google.com/file/d/1AbC_def-GHIjkl/view'), '1AbC_def-GHIjkl');
 assert.match(agoraOdoo(new Date('2026-12-21T13:04:05Z')), /^2026-12-21 13:04:05$/);
 
 r = await fetch(base + '/api/arte?t=' + ARTE_TOKEN);

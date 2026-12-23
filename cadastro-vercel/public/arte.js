@@ -23,7 +23,7 @@
   let vagaAtiva = 0;
   const fundos = {};           // modeloId -> Image
   const mascaras = {};         // modeloId -> [Image|null, Image|null]
-  const fotosCadastro = {};    // encontristaId -> Image (foto do Drive)
+  const fotosCadastro = {};    // encontristaId -> Image (foto do cadastro)
   const fotosEscolhidas = {};  // `${encontristaId}:${vaga}` -> Image (escolhida no aparelho)
   let ajustes = [];            // por vaga: { zoom, ox, oy }
 

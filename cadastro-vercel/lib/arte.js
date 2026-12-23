@@ -180,13 +180,6 @@ export async function imagemDoModelo(token, modeloId, qual = 'fundo') {
 
 export const fundoDoModelo = (token, modeloId) => imagemDoModelo(token, modeloId, 'fundo');
 
-/** ID do arquivo do Drive a partir dos links que o cadastro grava. */
-export function idArquivoDrive(url) {
-  const s = String(url || '');
-  const m = s.match(/[?&]id=([\w-]{10,})/) || s.match(/\/d\/([\w-]{10,})/);
-  return m ? m[1] : null;
-}
-
 /** Foto do jovem, guardada no próprio Odoo. */
 async function fotoDoJovem(token, pedidoId) {
   if (!tokenValido(token)) return null;
