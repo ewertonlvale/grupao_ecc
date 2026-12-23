@@ -40,7 +40,7 @@ window.calendarioPDF = async (ck) => {
       a = a.replace(/(<t t-set="eventos" t-value="[^"]*"\/>)/, `$1\n<t t-if="tipos_escolhidos" t-set="eventos" t-value="eventos.filtered(lambda e: not e.${tipo} or e.${tipo} in tipos_escolhidos)"/>`);
       if (c.app === 'ECC') a = a.replace("'Paróquia': 'paroquia'}", "'Paróquia': 'paroquia', 'Reunião': 'reuniao'}").replace("'outro': '#888888'", "'reuniao': '#0E7C86', 'outro': '#888888'").replace("'outro': '#F7F7F7'", "'reuniao': '#EFF9FA', 'outro': '#F7F7F7'").replace("('paroquia', 'Paróquia')]", "('reuniao', 'Reunião'), ('paroquia', 'Paróquia')]");
       a = a.replace(/<t t-foreach="(\[\('evento'[^"]*\])" t-as="lg">/, '<t t-foreach="[l for l in $1 if not tipos_escolhidos or l[1] in tipos_escolhidos]" t-as="lg">');
-      if ((a.match(/tipos_escolhidos/g) || []).length < 5) throw new Error('modelo completo mudou: ' + c.completo);
+      if ((a.match(/tipos_escolhidos/g) || []).length < 4) throw new Error('modelo completo mudou: ' + c.completo);
       await ck('ir.ui.view', 'write', [[v.id], { arch_base: a }]); log.push('completo ' + c.app);
     }
     const lista = `[t for t in [${c.tipos.map((t) => `'${t}' if w.${cTipo(t)} else ''`).join(', ')}] if t]`;
