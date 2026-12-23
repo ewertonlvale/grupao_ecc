@@ -134,13 +134,13 @@ window.patrimonio = async (ck) => {
         r.write({'x_data': ${HOJE}})
     if r.x_previsao and r.x_previsao < r.x_data:
         raise UserError("A previsão de devolução é antes da data do empréstimo.")
-    if not r.x_itens:
+    if r.x_active and not r.x_itens:
         raise UserError("Inclua pelo menos um item no empréstimo.")
     for i in r.x_itens:
         if i.x_bem.x_company_id != r.x_company_id:
             raise UserError("%s é de outro grupo." % i.x_bem.x_name)
 `);
-  await auto('Patrimônio: excluir empréstimo', E, 'on_unlink', "records.sudo().mapped('x_itens').unlink()\n");
+  await auto('Patrimônio: excluir empréstimo', E, 'on_unlink', "# arquiva antes, para a exclusão dos itens não esbarrar na regra de ter pelo menos um item\nrecords.sudo().write({'x_active': False})\nrecords.sudo().mapped('x_itens').unlink()\n");
   await auto('Patrimônio: conferir item', I, 'on_create_or_write', `for i in records.sudo():
     b = i.x_bem
     if i.x_name != b.x_name:
