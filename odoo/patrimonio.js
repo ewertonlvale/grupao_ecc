@@ -120,7 +120,7 @@ window.patrimonio = async (ck) => {
     if r.x_quantidade < 1:
         raise UserError("A quantidade precisa ser pelo menos 1. Se o item acabou ou se perdeu, informe a data e o motivo da baixa.")
     if r.x_quantidade < r.x_emprestado:
-        raise UserError("%s: há %s emprestado(s). A quantidade não pode ser menor que isso." % (r.x_name, r.x_emprestado))
+        raise UserError("%s: o total é %s e haveria %s emprestado(s). Confira as quantidades." % (r.x_name, r.x_quantidade, r.x_emprestado))
     if r.x_data_baixa and r.x_emprestado > 0:
         raise UserError("%s está emprestado. Registre a devolução antes de dar baixa." % r.x_name)
     if r.x_data_baixa and not r.x_motivo_baixa:
@@ -154,7 +154,7 @@ window.patrimonio = async (ck) => {
     if i.x_emprestimo.x_company_id and b.x_company_id != i.x_emprestimo.x_company_id:
         raise UserError("%s é de outro grupo." % b.x_name)
     if b.x_emprestado > b.x_quantidade:
-        raise UserError("%s: só há %s disponível(is)." % (b.x_name, max(0, b.x_quantidade - b.x_emprestado + i.x_quantidade - i.x_devolvido)))
+        raise UserError("%s: o total é %s e haveria %s emprestado(s). Confira as quantidades." % (b.x_name, b.x_quantidade, b.x_emprestado))
     if i.x_devolvido and not i.x_data_devolucao:
         i.write({'x_data_devolucao': ${HOJE}})
     if not i.x_devolvido and i.x_data_devolucao:
