@@ -266,7 +266,7 @@ if len(achado) == 1:
     const ajuda = (t) => ({ help: `<p class="o_view_nocontent_smiling_face">${t}</p>` });
     window.ACOES_EJC = {
       ficha: await janela('Fichas Cadastrais', F, 'list,kanban,form', { context: "{'search_default_pendentes': 1}", ...ajuda('Nenhuma ficha a atualizar') }),
-      calendario: await janela('Calendário', C, 'calendar,list,kanban,form', { context: "{'search_default_exercicio_aberto': 1}", ...ajuda('Nenhum evento cadastrado') }),
+      calendario: await janela('Calendário', C, 'list,kanban,form,calendar', { context: "{'search_default_exercicio_aberto': 1}", ...ajuda('Nenhum evento cadastrado') }),
       exercicio: await janela('Exercícios', 'x_ejc_exercicio', 'list,kanban,form', ajuda('Crie o exercício do ano, com início e fim')),
       palestrantes: await janela('Palestrantes', 'x_ejc_participacao', 'list,kanban,form', { domain: `[('x_equipe', '=', ${pal})]`, context: `{'default_x_equipe': ${pal}, 'search_default_aceito': 1}`, ...ajuda('Nenhum palestrante cadastrado') }),
       palestra: await janela('Palestras', 'x_ejc_palestra', 'list', ajuda('Cadastre os temas das palestras do EJC')),
