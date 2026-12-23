@@ -48,6 +48,35 @@
     lista.querySelectorAll('input').forEach(function (i) { if (i !== e.target && (nenhuma || i.value === NENHUMA)) i.checked = false; });
   }, true);
 
+  // ---------- localização (opcional) ----------
+  var lat = document.getElementById('latitude'), lng = document.getElementById('longitude'), btnLocal = document.getElementById('btnLocal'), statusLocal = document.getElementById('statusLocal');
+  function mostrarLocal(texto) {
+    var tem = Boolean(lat.value && lng.value);
+    btnLocal.disabled = false;
+    btnLocal.textContent = tem ? 'Atualizar localização' : 'Usar minha localização';
+    document.getElementById('acoesLocal').hidden = !tem;
+    if (tem) document.getElementById('verMapa').href = 'https://www.google.com/maps?q=' + lat.value + ',' + lng.value;
+    var t = texto || (tem ? 'Localização marcada.' : '');
+    statusLocal.textContent = t; statusLocal.hidden = !t;
+  }
+  function gravarLocal(a, b, texto) {
+    lat.value = a; lng.value = b;
+    lat.dispatchEvent(new Event('change', { bubbles: true })); // guarda no rascunho
+    mostrarLocal(texto);
+  }
+  btnLocal.addEventListener('click', function () {
+    if (!navigator.geolocation) { mostrarLocal('Este navegador não informa a localização. Pode continuar sem ela.'); return; }
+    btnLocal.disabled = true; btnLocal.textContent = 'Procurando…';
+    statusLocal.hidden = false; statusLocal.textContent = 'Aguarde alguns segundos.';
+    navigator.geolocation.getCurrentPosition(function (p) {
+      var m = Math.round(p.coords.accuracy || 0);
+      gravarLocal(p.coords.latitude.toFixed(6), p.coords.longitude.toFixed(6), m > 150 ? 'Localização marcada, mas aproximada (cerca de ' + (m >= 1000 ? Math.round(m / 1000) + ' km' : m + ' m') + '). Confira no mapa.' : 'Localização marcada. Confira no mapa.');
+    }, function (e) {
+      mostrarLocal(e.code === 1 ? 'A localização está bloqueada. Libere nas permissões do navegador ou continue sem ela.' : 'Não foi possível obter a localização agora. Tente de novo ou continue sem ela.');
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+  document.getElementById('removerLocal').addEventListener('click', function () { gravarLocal('', '', 'Localização removida.'); });
+
   window.FICHA_CONFIG = {
     rascunho: 'ejc_ficha_rascunho_v1',
     opcoes: '/api/opcoes_ejc',
@@ -77,6 +106,7 @@
     },
 
     aoMostrar: function (sec, h) {
+      if (sec.dataset.etapa === 'endereco') mostrarLocal();
       document.getElementById('dicaFamilia').textContent = menor(h) ? 'Preencha o nome e o celular de pelo menos um: mãe, pai ou outro responsável.' : 'Preencha o que souber. Nesta parte, nada é obrigatório.';
     },
 
@@ -108,7 +138,7 @@
       var blocos = [
         { etapa: 'voce', titulo: 'Você', itens: [['Nome', t('nome')], ['Chamado(a) de', t('nome_usual')], ['Nascimento', t('data_nascimento')], ['Celular', ou(t('telefone'))], ['Ocupação', ou(t('profissao'))], ['Sacramentos', s.join(', ') || 'Nenhum marcado']] },
         { etapa: 'familia', titulo: 'Família', itens: familia },
-        { etapa: 'endereco', titulo: 'Endereço', itens: [['Endereço', t('rua') + ', ' + t('numero')], ['Bairro', t('bairro')], ['Referência', t('referencia') || 'Não informada'], ['Comunidade', sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '']] },
+        { etapa: 'endereco', titulo: 'Endereço', itens: [['Endereço', t('rua') + ', ' + t('numero')], ['Bairro', t('bairro')], ['Referência', t('referencia') || 'Não informada'], ['Localização', t('latitude') ? 'Marcada no mapa' : 'Não informada'], ['Comunidade', sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text : '']] },
         { etapa: 'ejc', titulo: 'Caminhada no EJC', itens: [['Encontro que fez', t('encontro_numero')], ['Cor do círculo', h.marcados('cor')[0] || ''], ['Habilidades', h.marcados('habilidades').join(', ')], ['Pastorais', h.marcados('atuacao_pastoral').join(', ')]] }
       ];
       blocos.push({ etapa: 'foto', titulo: 'Sua foto', foto: true });
@@ -117,7 +147,7 @@
 
     payload: function (c, h) {
       var p = {};
-      ['nome', 'nome_usual', 'telefone', 'profissao', 'rua', 'numero', 'bairro', 'referencia', 'comunidade', 'mae_nome', 'mae_telefone', 'pai_nome', 'pai_telefone', 'responsavel_nome', 'responsavel_telefone', 'encontro_numero'].forEach(function (k) { p[k] = c[k]; });
+      ['nome', 'nome_usual', 'telefone', 'profissao', 'rua', 'numero', 'bairro', 'referencia', 'latitude', 'longitude', 'comunidade', 'mae_nome', 'mae_telefone', 'pai_nome', 'pai_telefone', 'responsavel_nome', 'responsavel_telefone', 'encontro_numero'].forEach(function (k) { p[k] = c[k]; });
       ['batizado', 'eucaristia', 'crismado'].forEach(function (k) { p[k] = !!c[k]; });
       p.data_nascimento = h.dataParaIso(c.data_nascimento);
       p.pais_ecc = c.pais_ecc === 'true';

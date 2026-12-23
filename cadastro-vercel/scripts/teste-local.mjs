@@ -187,6 +187,13 @@ for (const q of ['mae', 'pai', 'responsavel']) {
   assert.equal(e.x_foto, valido.foto_base64);
   assert.deepEqual([e.x_autoriza_dados, e.x_autoriza_foto, e.x_autorizacao_data], [undefined, undefined, undefined], 'autorização é marcada no Odoo');
 }
+await postEjc({ ...jovem, latitude: '-5.0891234', longitude: '-42.8019876' });
+assert.deepEqual([registros.at(-1).valores.x_latitude, registros.at(-1).valores.x_longitude], [-5.089123, -42.801988]);
+for (const [a, b] of [['', ''], ['-5.08', ''], ['999', '-42'], ['0', '0'], ['x', 'y']]) {
+  r = await postEjc({ ...jovem, latitude: a, longitude: b });
+  assert.equal(r.status, 200, 'localização ruim não impede a ficha');
+  assert.equal(registros.at(-1).valores.x_latitude, undefined);
+}
 nf = registros.length;
 await postEjc({ ...jovem, website: 'x' });
 assert.equal(registros.length, nf);

@@ -16,6 +16,13 @@ export function idade(nascimento, hoje = hojeLocal()) {
   return A - a - (M < m || (M === m && D < d) ? 1 : 0);
 }
 
+/** Latitude e longitude só valem juntas e dentro do Brasil; fora disso, a ficha segue sem localização. */
+export function localizacao(lat, lng) {
+  const a = Number.parseFloat(lat), b = Number.parseFloat(lng);
+  const ok = Number.isFinite(a) && Number.isFinite(b) && a > -34 && a < 6 && b > -74 && b < -28;
+  return ok ? { latitude: Number(a.toFixed(6)), longitude: Number(b.toFixed(6)) } : { latitude: 0, longitude: 0 };
+}
+
 export function validarJovem(body) {
   const erros = [];
   if (!body || typeof body !== 'object') return { erros: ['Requisição inválida.'] };
@@ -28,6 +35,7 @@ export function validarJovem(body) {
     batizado: bool(body.batizado), eucaristia: bool(body.eucaristia), crismado: bool(body.crismado), pais_ecc: bool(body.pais_ecc), cor: texto(body.cor, 20),
     habilidades: ids(body.habilidades), pastorais: ids(body.pastorais), comunidade: body.comunidade === NENHUMA ? 0 : parseInt(body.comunidade, 10)
   };
+  Object.assign(d, localizacao(body.latitude, body.longitude));
   if (!d.nome) erros.push('Nome completo é obrigatório.');
   if (!d.nome_usual) erros.push('Diga como gosta de ser chamado(a).');
   if (!d.data_nascimento) erros.push('Data de nascimento inválida.');
@@ -63,6 +71,7 @@ export function montarFicha(d, fotoBase64) {
   const r = { x_name: d.nome };
   for (const c of ['nome_usual', 'data_nascimento', 'telefone', 'profissao', 'rua', 'numero', 'bairro', 'referencia', 'mae_nome', 'mae_telefone', 'pai_nome', 'pai_telefone', 'responsavel_nome', 'responsavel_telefone', 'batizado', 'eucaristia', 'crismado', 'pais_ecc', 'comunidade', 'cor']) r['x_' + c] = d[c] || false;
   r.x_encontro_numero = d.encontro_numero;
+  if (d.latitude) Object.assign(r, { x_latitude: d.latitude, x_longitude: d.longitude });
   if (d.habilidades.length) r.x_habilidades = [[6, 0, d.habilidades]];
   if (d.pastorais.length) r.x_pastorais = [[6, 0, d.pastorais]];
   if (fotoBase64) r.x_foto = fotoBase64; // fica no Odoo, sem link público

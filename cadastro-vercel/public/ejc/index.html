@@ -130,6 +130,15 @@
           <label for="referencia">Ponto de referência <span class="opcional">(opcional)</span></label>
           <input id="referencia" name="referencia" type="text" maxlength="200">
         </div>
+        <div class="campo local">
+          <p class="rotulo">Localização no mapa <span class="opcional">(opcional)</span></p>
+          <p class="dica">Toque no botão <strong>quando estiver em casa</strong>. O celular vai pedir permissão. A equipe usa para achar o seu endereço.</p>
+          <input type="hidden" id="latitude" name="latitude">
+          <input type="hidden" id="longitude" name="longitude">
+          <button type="button" class="botao botao-contorno" id="btnLocal">Usar minha localização</button>
+          <p class="status-local" id="statusLocal" role="status" hidden></p>
+          <p class="acoes-local" id="acoesLocal" hidden><a id="verMapa" target="_blank" rel="noopener noreferrer">Conferir no mapa</a> <button type="button" class="link-remover" id="removerLocal">Remover</button></p>
+        </div>
         <div class="campo">
           <label for="comunidade">Comunidade</label>
           <select id="comunidade" name="comunidade" required>
