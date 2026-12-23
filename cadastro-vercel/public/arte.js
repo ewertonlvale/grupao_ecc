@@ -278,6 +278,9 @@
     const m = modelo();
     $('blocoFoto').hidden = !m.fotos.length;
     montarVagas();
+    const pede = m.fotos.length && pessoa(pessoaDaFoto())?.pedeAutorizacao;
+    $('avisoFoto').hidden = !pede;
+    if (pede) $('avisoFoto').textContent = `${pessoa(pessoaDaFoto()).nome} é menor de 18 anos. Antes de publicar a arte com foto, é necessária a autorização do pai, da mãe ou do responsável.`;
     const img = m.fotos.length ? fotoDaVaga(vagaAtiva) : null;
     tela.classList.toggle('com-foto', Boolean(img));
     $('zoom').disabled = !img;
@@ -292,7 +295,7 @@
     if (fotosEscolhidas[`${a?.id}:${vagaAtiva}`] || fotosEscolhidas[`${a?.id}:0`]) $('notaFoto').textContent = qual + 'usando a foto escolhida no aparelho (ela não é salva no cadastro).';
     else if (fotosCadastro[a?.id]) $('notaFoto').textContent = qual + (ejc() ? 'foto do cadastro do jovem.' : 'foto do cadastro do casal.');
     else if (a?.temFoto) $('notaFoto').textContent = 'A foto do cadastro não pôde ser carregada. Escolha uma do aparelho.';
-    else $('notaFoto').textContent = ejc() ? 'Este jovem não tem foto liberada no cadastro. Escolha uma do aparelho, com autorização.' : 'Este casal ainda não tem foto no cadastro. Escolha uma do aparelho.';
+    else $('notaFoto').textContent = ejc() ? 'Este jovem ainda não tem foto no cadastro. Escolha uma do aparelho.' : 'Este casal ainda não tem foto no cadastro. Escolha uma do aparelho.';
     $('dica').textContent = img
       ? (m.fotos.length > 1
         ? 'Toque numa das fotos da prévia para escolher qual ajustar. Arraste para enquadrar e use o zoom.'

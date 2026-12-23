@@ -131,8 +131,8 @@ j = await r.json();
 assert.equal(r.status, 200, JSON.stringify(j));
 assert.equal(j.movimento, 'ejc');
 assert.deepEqual(j.aniversariantes, [
-  { id: 71, nome: 'Ana', tipo: 'jovem', conjuge: '', temFoto: true },
-  { id: 72, nome: 'Pedro', tipo: 'jovem', conjuge: '', temFoto: false }
+  { id: 71, nome: 'Ana', tipo: 'jovem', conjuge: '', temFoto: true, pedeAutorizacao: true },
+  { id: 72, nome: 'Pedro', tipo: 'jovem', conjuge: '', temFoto: false, pedeAutorizacao: false }
 ]);
 assert.deepEqual(j.modelos.map((m) => m.id), [3], 'só modelos exclusivos do EJC');
 const consultaEjc = consultasOdoo.find((c) => c.model === 'x_ejc_arte');

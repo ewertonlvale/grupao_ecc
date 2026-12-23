@@ -55,14 +55,15 @@ export async function encontristasDoToken(token) {
 
 /**
  * Jovens do EJC que têm este token ainda válido.
- * Vêm de um pedido temporário (x_ejc_arte) com só o nome e a foto liberada: o usuário
- * da API não acessa a ficha do jovem. O Odoo já retém a foto de menor sem autorização.
+ * Vêm de um pedido temporário (x_ejc_arte) com só o nome e a foto: o usuário
+ * da API não acessa a ficha do jovem. De menor sem "Autoriza uso da foto"
+ * na ficha, a foto vai com um aviso para quem gera a arte (decisão do Ewerton, 23/12/2026).
  */
 export async function jovensDoToken(token) {
   if (!tokenValido(token)) return [];
   return odooSearchRead(
     MODELOS_ARTE.PEDIDO_EJC,
-    ['x_name', 'x_tem_foto'],
+    ['x_name', 'x_tem_foto', 'x_pede_autorizacao'],
     [['x_token', '=', token], ['x_expira', '>', agoraOdoo()]],
     { limit: 20 }
   );
@@ -145,7 +146,7 @@ async function dadosDoJovem(token) {
   const modelos = await odooSearchRead(MODELOS_ARTE.MODELO, CAMPOS_MODELO, dominioModelos([]), { order: 'x_sequence asc, id asc', limit: 50 });
   return {
     movimento: 'ejc',
-    aniversariantes: jovens.map((j) => ({ id: j.id, nome: limparNome(j.x_name), tipo: 'jovem', conjuge: '', temFoto: Boolean(j.x_tem_foto) })),
+    aniversariantes: jovens.map((j) => ({ id: j.id, nome: limparNome(j.x_name), tipo: 'jovem', conjuge: '', temFoto: Boolean(j.x_tem_foto), pedeAutorizacao: Boolean(j.x_pede_autorizacao) })),
     modelos: modelos.map(modeloParaPagina).filter((m) => m.publico === 'jovem')
   };
 }

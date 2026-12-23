@@ -31,7 +31,7 @@ const ENCONTRISTAS = [
   { id: 32, x_name: 'Adelaide', x_studio_tipo: 'ESPOSA', x_studio_casal: [9, 'Nonato e Adelaide'], x_studio_company_id: [1, 'ECC Aparecida'] }
 ];
 const PEDIDOS_EJC = [
-  { id: 71, x_name: 'Ana (Aninha)', x_tem_foto: true, x_foto: JPEG_MINIMO, token: ARTE_TOKEN_EJC },
+  { id: 71, x_name: 'Ana (Aninha)', x_tem_foto: true, x_foto: JPEG_MINIMO, x_pede_autorizacao: true, token: ARTE_TOKEN_EJC },
   { id: 72, x_name: 'Pedro', x_tem_foto: false, x_foto: false, token: ARTE_TOKEN_EJC }
 ];
 const MODELOS_ARTE = [

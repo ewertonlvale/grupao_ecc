@@ -48,6 +48,7 @@ body { margin: 0; font-family: var(--corpo); font-size: 17px; line-height: 1.5; 
 .pagina { max-width: 1100px; margin: 0 auto; padding: 18px 16px calc(32px + env(safe-area-inset-bottom)); }
 .carregando { color: var(--tinta-suave); text-align: center; padding: 48px 0; }
 .aviso { padding: 14px 16px; border-radius: var(--raio); margin: 12px 0; }
+.aviso-atencao { background: #FFF6DC; color: #5F4300; border: 1px solid #EBCF85; }
 .aviso-erro { background: var(--erro-fundo); color: var(--erro); border: 1px solid #F0C6C2; }
 
 .arte { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; align-items: start; }
