@@ -115,7 +115,7 @@ window.patrimonio = async (ck) => {
         r.write({'x_company_id': emp.id})
 `;
   await auto('Patrimônio: conferir bem', B, 'on_create_or_write', empresa + `    if not r.x_codigo:
-        ult = env['${B}'].sudo().with_context(active_test=False).search([('x_company_id', '=', r.x_company_id.id)], order='x_codigo desc', limit=1)
+        ult = env['${B}'].sudo().with_context(active_test=False).search([('x_company_id', '=', r.x_company_id.id), ('x_codigo', '>', 0)], order='x_codigo desc', limit=1)
         r.write({'x_codigo': (ult.x_codigo or 0) + 1})
     if r.x_quantidade < 1:
         raise UserError("A quantidade precisa ser pelo menos 1. Se o item acabou ou se perdeu, informe a data e o motivo da baixa.")
