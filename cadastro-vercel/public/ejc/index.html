@@ -70,40 +70,35 @@
 
       <section class="etapa" data-etapa="familia" data-titulo="Família" hidden>
         <h1>Sua família</h1>
-        <div class="condicional bloco-menor" id="blocoMenor" hidden>
-          <h2>Responsável</h2>
-          <p class="dica">Você tem menos de 18 anos. Preencha esta parte junto com seu pai, sua mãe ou outro responsável.</p>
-          <div class="campo">
-            <label for="responsavel_nome">Nome do responsável</label>
-            <input id="responsavel_nome" name="responsavel_nome" type="text" required maxlength="120" autocapitalize="words">
-          </div>
-          <div class="campo">
-            <label for="responsavel_telefone">Celular do responsável</label>
-            <input id="responsavel_telefone" name="responsavel_telefone" type="tel" class="js-telefone" inputmode="tel" required placeholder="(86) 90000-0000" maxlength="16">
-          </div>
-          <div class="marcadores">
-            <label class="marcador"><input type="checkbox" name="autoriza_dados"><span>Sou o responsável e autorizo o EJC a guardar e usar estes dados nas atividades do grupo.</span></label>
-            <label class="marcador"><input type="checkbox" name="autoriza_foto"><span>Autorizo também o uso da foto, por exemplo na arte de aniversário. <span class="opcional">(opcional)</span></span></label>
-          </div>
-        </div>
+        <p class="texto" id="dicaFamilia"></p>
         <div class="linha">
           <div class="campo">
-            <label for="mae_nome">Nome da mãe <span class="opcional">(opcional)</span></label>
+            <label for="mae_nome">Nome da mãe</label>
             <input id="mae_nome" name="mae_nome" type="text" maxlength="120" autocapitalize="words">
           </div>
           <div class="campo">
-            <label for="mae_telefone">Celular da mãe <span class="opcional">(opcional)</span></label>
+            <label for="mae_telefone">Celular da mãe</label>
             <input id="mae_telefone" name="mae_telefone" type="tel" class="js-telefone" inputmode="tel" placeholder="(86) 90000-0000" maxlength="16">
           </div>
         </div>
         <div class="linha">
           <div class="campo">
-            <label for="pai_nome">Nome do pai <span class="opcional">(opcional)</span></label>
+            <label for="pai_nome">Nome do pai</label>
             <input id="pai_nome" name="pai_nome" type="text" maxlength="120" autocapitalize="words">
           </div>
           <div class="campo">
-            <label for="pai_telefone">Celular do pai <span class="opcional">(opcional)</span></label>
+            <label for="pai_telefone">Celular do pai</label>
             <input id="pai_telefone" name="pai_telefone" type="tel" class="js-telefone" inputmode="tel" placeholder="(86) 90000-0000" maxlength="16">
+          </div>
+        </div>
+        <div class="linha">
+          <div class="campo">
+            <label for="responsavel_nome">Outro responsável <span class="opcional">(avó, tio…)</span></label>
+            <input id="responsavel_nome" name="responsavel_nome" type="text" maxlength="120" autocapitalize="words">
+          </div>
+          <div class="campo">
+            <label for="responsavel_telefone">Celular do responsável</label>
+            <input id="responsavel_telefone" name="responsavel_telefone" type="tel" class="js-telefone" inputmode="tel" placeholder="(86) 90000-0000" maxlength="16">
           </div>
         </div>
         <fieldset class="grupo">
@@ -168,7 +163,6 @@
 
       <section class="etapa" data-etapa="foto" data-titulo="Sua foto" hidden>
         <h1>Sua foto</h1>
-        <p class="aviso" id="semFoto" hidden>A foto só pode ser enviada com a autorização do responsável, na etapa Família. Você pode continuar sem ela.</p>
         <div id="areaFoto">
           <p class="texto">Uma foto só sua, com o rosto bem visível. <span class="opcional">(opcional)</span></p>
           <div class="moldura" id="moldura">

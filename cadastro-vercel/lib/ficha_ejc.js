@@ -22,9 +22,9 @@ export function validarJovem(body) {
   const d = {
     nome: texto(body.nome, 120), nome_usual: texto(body.nome_usual, 60), profissao: texto(body.profissao, 80),
     rua: texto(body.rua, 150), numero: texto(body.numero, 20), bairro: texto(body.bairro, 80), referencia: texto(body.referencia, 200),
-    mae_nome: texto(body.mae_nome, 120), pai_nome: texto(body.pai_nome, 120),
+    mae_nome: texto(body.mae_nome, 120), pai_nome: texto(body.pai_nome, 120), responsavel_nome: texto(body.responsavel_nome, 120),
     data_nascimento: dataIso(body.data_nascimento),
-    telefone: telefone(body.telefone), mae_telefone: telefone(body.mae_telefone), pai_telefone: telefone(body.pai_telefone),
+    telefone: telefone(body.telefone), mae_telefone: telefone(body.mae_telefone), pai_telefone: telefone(body.pai_telefone), responsavel_telefone: telefone(body.responsavel_telefone),
     batizado: bool(body.batizado), eucaristia: bool(body.eucaristia), crismado: bool(body.crismado), pais_ecc: bool(body.pais_ecc), cor: texto(body.cor, 20),
     habilidades: ids(body.habilidades), pastorais: ids(body.pastorais), comunidade: body.comunidade === NENHUMA ? 0 : parseInt(body.comunidade, 10)
   };
@@ -34,6 +34,7 @@ export function validarJovem(body) {
   if (d.telefone === null) erros.push('Celular inválido.');
   if (d.mae_telefone === null) erros.push('Celular da mãe inválido.');
   if (d.pai_telefone === null) erros.push('Celular do pai inválido.');
+  if (d.responsavel_telefone === null) erros.push('Celular do responsável inválido.');
   if (!d.rua) erros.push('Rua é obrigatória.');
   if (!d.numero) erros.push('Número é obrigatório.');
   if (!d.bairro) erros.push('Bairro é obrigatório.');
@@ -47,29 +48,23 @@ export function validarJovem(body) {
   d.encontro_numero = n > 0 && n < 1000 ? n : 0;
   if (!d.encontro_numero) erros.push('Informe o número do encontro que você fez.');
 
-  d.menor = Boolean(d.data_nascimento) && idade(d.data_nascimento) < 18;
-  if (d.menor) {
-    d.responsavel_nome = texto(body.responsavel_nome, 120);
-    d.responsavel_telefone = telefone(body.responsavel_telefone);
-    d.autoriza_foto = bool(body.autoriza_foto);
-    if (!d.responsavel_nome) erros.push('Nome do responsável é obrigatório para menores de 18 anos.');
-    if (!d.responsavel_telefone) erros.push('Celular do responsável inválido.');
-    if (!bool(body.autoriza_dados)) erros.push('O responsável precisa autorizar o uso dos dados.');
-  }
+  // O formulário não colhe autorização do responsável: quem preenche é o jovem, e isso não prova nada (decisão do Ewerton, 23/12/2026).
+  // A autorização da foto é marcada pelo EJC no cadastro do jovem; sem ela, a arte de aniversário não usa a foto do menor.
+  const menor = Boolean(d.data_nascimento) && idade(d.data_nascimento) < 18;
+  const contato = ['mae', 'pai', 'responsavel'].some((q) => d[q + '_nome'] && d[q + '_telefone']);
+  if (menor && !contato) erros.push('Informe o nome e o celular da mãe, do pai ou de outro responsável.');
 
-  // Foto de menor só entra com a autorização do responsável, mesmo que o navegador mande.
-  const foto = d.menor && !d.autoriza_foto ? {} : validarFoto(body.foto_base64);
+  const foto = validarFoto(body.foto_base64);
   if (foto.erro) erros.push(foto.erro);
   return erros.length ? { erros } : { erros, dados: d, fotoBase64: foto.base64 || '' };
 }
 
-export function montarFicha(d, fotoBase64, hoje = hojeLocal()) {
+export function montarFicha(d, fotoBase64) {
   const r = { x_name: d.nome };
-  for (const c of ['nome_usual', 'data_nascimento', 'telefone', 'profissao', 'rua', 'numero', 'bairro', 'referencia', 'mae_nome', 'mae_telefone', 'pai_nome', 'pai_telefone', 'batizado', 'eucaristia', 'crismado', 'pais_ecc', 'comunidade', 'cor']) r['x_' + c] = d[c] || false;
+  for (const c of ['nome_usual', 'data_nascimento', 'telefone', 'profissao', 'rua', 'numero', 'bairro', 'referencia', 'mae_nome', 'mae_telefone', 'pai_nome', 'pai_telefone', 'responsavel_nome', 'responsavel_telefone', 'batizado', 'eucaristia', 'crismado', 'pais_ecc', 'comunidade', 'cor']) r['x_' + c] = d[c] || false;
   r.x_encontro_numero = d.encontro_numero;
   if (d.habilidades.length) r.x_habilidades = [[6, 0, d.habilidades]];
   if (d.pastorais.length) r.x_pastorais = [[6, 0, d.pastorais]];
-  if (d.menor) Object.assign(r, { x_responsavel_nome: d.responsavel_nome, x_responsavel_telefone: d.responsavel_telefone, x_autoriza_dados: true, x_autoriza_foto: d.autoriza_foto, x_autorizacao_data: hoje });
   if (fotoBase64) r.x_foto = fotoBase64; // fica no Odoo, sem link público
   return r;
 }

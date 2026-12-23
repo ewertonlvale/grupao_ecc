@@ -8,8 +8,4 @@
   --linha: #CCC8DC;
 }
 .topo-logo { width: 60px; height: 60px; padding: 5px; }
-.bloco-menor { margin: 0 0 28px; padding: 16px; border: 1.5px solid var(--linha); border-radius: var(--raio-campo); background: var(--branco); }
-.bloco-menor h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--verde); }
-.bloco-menor .dica { margin: 0 0 16px; }
-.bloco-menor .marcador input { align-self: flex-start; }
 .bola { flex: none; width: 16px; height: 16px; margin-right: 8px; border-radius: 50%; }

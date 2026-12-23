@@ -173,20 +173,20 @@ assert.deepEqual([registros.at(-1).valores.x_comunidade, registros.at(-1).valore
 assert.equal((await (await postEjc({ ...jovem, comunidade: '', habilidades: [], pastorais: undefined })).json()).erros.length, 3, 'sem resposta não passa');
 assert.equal((await postEjc({ ...jovem, encontro_numero: '' })).status, 422, 'encontro é obrigatório');
 assert.equal(e.valores.x_foto, valido.foto_base64);
-assert.equal(e.valores.x_responsavel_nome, undefined);
+assert.equal(e.valores.x_responsavel_nome, false);
 const novo = { ...jovem, data_nascimento: '2012-05-01' };
 r = await postEjc(novo);
 assert.equal(r.status, 422);
-assert.equal((await r.json()).erros.length, 3, 'menor exige responsável, telefone e autorização');
-r = await postEjc({ ...novo, responsavel_nome: 'Maria', responsavel_telefone: '(86) 97777-6666', autoriza_dados: true });
-assert.equal(r.status, 200);
-e = registros.at(-1).valores;
-assert.equal(e.x_foto, undefined, 'foto de menor sem autorização é descartada');
-assert.equal(e.x_autoriza_dados, true);
-assert.equal(e.x_autoriza_foto, false);
-assert.match(e.x_autorizacao_data, /^\d{4}-\d{2}-\d{2}$/);
-r = await postEjc({ ...novo, responsavel_nome: 'Maria', responsavel_telefone: '(86) 97777-6666', autoriza_dados: true, autoriza_foto: true });
-assert.equal(registros.at(-1).valores.x_foto, valido.foto_base64);
+assert.equal((await r.json()).erros.length, 1, 'menor exige mãe, pai ou responsável');
+assert.equal((await postEjc({ ...novo, mae_nome: 'Maria' })).status, 422, 'só o nome não basta');
+for (const q of ['mae', 'pai', 'responsavel']) {
+  r = await postEjc({ ...novo, [q + '_nome']: 'Maria', [q + '_telefone']: '(86) 97777-6666' });
+  assert.equal(r.status, 200, q);
+  e = registros.at(-1).valores;
+  assert.equal(e['x_' + q + '_nome'], 'Maria');
+  assert.equal(e.x_foto, valido.foto_base64);
+  assert.deepEqual([e.x_autoriza_dados, e.x_autoriza_foto, e.x_autorizacao_data], [undefined, undefined, undefined], 'autorização é marcada no Odoo');
+}
 nf = registros.length;
 await postEjc({ ...jovem, website: 'x' });
 assert.equal(registros.length, nf);
