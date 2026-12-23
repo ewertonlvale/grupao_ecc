@@ -5,10 +5,10 @@
 // sem ele, ou depois de expirado, nada é devolvido.
 
 import { odooSearchRead } from './odoo.js';
-import { driveConfigurado, baixarArquivo } from './drive.js';
 
 export const MODELOS_ARTE = {
   ENCONTRISTA: 'x_encontrista',
+  CASAL: 'x_casal',
   MODELO: 'x_modelo_arte',
   PEDIDO_EJC: 'x_ejc_arte'
 };
@@ -47,7 +47,7 @@ export async function encontristasDoToken(token) {
   if (!tokenValido(token)) return [];
   return odooSearchRead(
     MODELOS_ARTE.ENCONTRISTA,
-    ['x_name', 'x_studio_tipo', 'x_studio_casal', 'x_studio_casal_foto', 'x_studio_company_id'],
+    ['x_name', 'x_studio_tipo', 'x_studio_casal', 'x_studio_company_id'],
     [['x_studio_token_arte', '=', token], ['x_studio_token_arte_expira', '>', agoraOdoo()]],
     { limit: 20 }
   );
@@ -117,10 +117,11 @@ export async function dadosDaArte(token) {
   if (!encontristas.length) return dadosDoJovem(token);
 
   const casais = [...new Set(encontristas.map((e) => id(e.x_studio_casal)).filter(Boolean))];
-  const [membros, modelos] = await Promise.all([
+  const [membros, comFoto, modelos] = await Promise.all([
     casais.length
       ? odooSearchRead(MODELOS_ARTE.ENCONTRISTA, ['x_name', 'x_studio_casal'], [['x_studio_casal', 'in', casais]], { limit: 200 })
       : [],
+    casais.length ? odooSearchRead(MODELOS_ARTE.CASAL, ['id'], [['id', 'in', casais], ['x_studio_foto', '!=', false]]) : [],
     odooSearchRead(MODELOS_ARTE.MODELO, CAMPOS_MODELO, dominioModelos(encontristas), { order: 'x_sequence asc, id asc', limit: 50 })
   ]);
 
@@ -131,7 +132,7 @@ export async function dadosDaArte(token) {
       nome: limparNome(e.x_name),
       tipo: e.x_studio_tipo === 'ESPOSA' ? 'esposa' : 'marido',
       conjuge: conjuge ? limparNome(conjuge.x_name) : '',
-      temFoto: Boolean(e.x_studio_casal_foto)
+      temFoto: comFoto.some((c) => c.id === id(e.x_studio_casal))
     };
   });
 
@@ -197,21 +198,13 @@ async function fotoDoJovem(token, pedidoId) {
   return achados[0]?.x_foto ? Buffer.from(achados[0].x_foto, 'base64') : null;
 }
 
-/** Foto do casal (Drive) ou do jovem (Odoo) de um dos aniversariantes do token. */
+/** Foto do casal ou do jovem, guardada no Odoo, de um dos aniversariantes do token. */
 export async function fotoDoEncontrista(token, encontristaId) {
   const encontristas = await encontristasDoToken(token);
   if (!encontristas.length) return fotoDoJovem(token, encontristaId);
   const e = encontristas.find((x) => x.id === encontristaId);
-  if (!e || !e.x_studio_casal_foto) return null;
-
-  const arquivo = idArquivoDrive(e.x_studio_casal_foto);
-  if (arquivo && driveConfigurado()) return baixarArquivo(arquivo);
-
-  // Sem credenciais do Drive: usa o link público, pedindo uma versão maior.
-  const url = arquivo ? `https://drive.google.com/thumbnail?id=${arquivo}&sz=w1600` : e.x_studio_casal_foto;
-  if (!/^https:\/\//.test(url)) return null;
-  const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
-  if (!r.ok) throw new Error('Foto: HTTP ' + r.status);
-  return Buffer.from(await r.arrayBuffer());
+  const casal = e && id(e.x_studio_casal);
+  if (!casal) return null;
+  const [c] = await odooSearchRead(MODELOS_ARTE.CASAL, ['x_studio_foto'], [['id', '=', casal], ['x_studio_foto', '!=', false]], { limit: 1 });
+  return c ? Buffer.from(c.x_studio_foto, 'base64') : null;
 }
-

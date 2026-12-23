@@ -1,6 +1,6 @@
-// Testes das funções com Odoo e Drive simulados: node scripts/teste-local.mjs
+// Testes das funções com Odoo simulado: node scripts/teste-local.mjs
 import assert from 'node:assert/strict';
-import { iniciar, casaisFoto, registros, fotos, consultasOdoo, ARTE_TOKEN, ARTE_TOKEN_UM, ARTE_TOKEN_EJC } from './servidor-local.mjs';
+import { iniciar, registros, consultasOdoo, ARTE_TOKEN, ARTE_TOKEN_UM, ARTE_TOKEN_EJC } from './servidor-local.mjs';
 import { idade } from '../lib/ficha_ejc.js';
 import { limparNome, idArquivoDrive, agoraOdoo } from '../lib/arte.js';
 
@@ -44,11 +44,9 @@ assert.equal(v.x_studio_comunidade, 2);
 assert.deepEqual(v.x_studio_habilidades, [[6, 0, [1, 3]]]);
 assert.equal(v.x_studio_encontro_3_etapa, '');
 assert.equal(v.x_studio_esposa_telefone, '');
-assert.equal(v.x_studio_url_foto, 'https://drive.google.com/thumbnail?id=arquivo1&sz=w800');
-assert.match(fotos[0].meta.name, /^foto_ze_cida_\d{8}-\d{6}\.jpg$/);
-assert.deepEqual(fotos[0].meta.parents, ['pasta123']);
-assert.equal(fotos[1].acao, 'POST'); // permissão pública
-console.log('ok  cadastro válido →', JSON.stringify(v).length, 'bytes enviados ao Odoo; foto', fotos[0].meta.name);
+assert.equal(v.x_studio_foto, valido.foto_base64, 'a foto fica no Odoo');
+assert.equal(v.x_studio_url_foto, undefined);
+console.log('ok  cadastro válido →', JSON.stringify(v).length, 'bytes enviados ao Odoo');
 
 // validação
 r = await post({ ...valido, marido_nome: '', esposa_data_nascimento: '1978-02-30', marido_telefone: '123', rua: ' ', comunidade: '' });
@@ -79,17 +77,13 @@ r = await fetch(base + '/api/cadastro', { method: 'POST', headers: { 'Content-Ty
 assert.equal(r.status, 400);
 console.log('ok  405 e 400');
 
-// Odoo falha → foto vai para a lixeira
+// Odoo falha
 process.env.FALHAR_ODOO = '1';
-const nFotos = fotos.length;
 r = await post(valido);
-j = await r.json();
 assert.equal(r.status, 502);
-assert.equal(j.ok, false);
-const lixo = fotos.slice(nFotos).find((f) => f.acao === 'PATCH');
-assert.ok(lixo && JSON.parse(lixo.body).trashed === true);
+assert.equal((await r.json()).ok, false);
 delete process.env.FALHAR_ODOO;
-console.log('ok  falha no Odoo manda a foto para a lixeira');
+console.log('ok  falha no Odoo avisa e não perde o formulário');
 
 // ---------- arte de aniversário ----------
 assert.equal(limparNome('Teófilo  (Irland) '), 'Teófilo');
@@ -128,7 +122,6 @@ r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN}&modelo=1&mascara=1`);
 assert.equal(r.status, 404, 'modelo sem máscara');
 r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN}&foto=11`);
 assert.equal(r.status, 200);
-assert.ok(fotos.some((f) => f.acao === 'download' && f.url.includes('/files/FOTOJOAOMARCELA123?alt=media')));
 r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN}&foto=21`);
 assert.equal(r.status, 404, 'casal sem foto');
 r = await fetch(base + `/api/arte_imagem?t=${ARTE_TOKEN_UM}&foto=11`);
@@ -166,7 +159,7 @@ assert.equal(idade('2008-12-22', '2026-12-22'), 18);
 r = await fetch(base + '/api/opcoes_ejc');
 assert.deepEqual((await r.json()).habilidades, [{ id: 1, nome: 'Cantar' }, { id: 2, nome: 'Tocar violão' }]);
 assert.deepEqual(consultasOdoo.filter((c) => c.model === 'x_pastoral').map((c) => c.dominio), [[['x_studio_company_id', '!=', 10]], [['x_studio_company_id', '=', 10]]], 'cada formulário com as suas pastorais');
-let nf = fotos.length;
+let nf;
 r = await postEjc(jovem);
 assert.equal(r.status, 200);
 let e = registros.at(-1);
@@ -179,7 +172,6 @@ assert.equal(e.valores.x_cor, 'Roxo');
 assert.equal((await postEjc({ ...jovem, encontro_numero: '' })).status, 422, 'encontro é obrigatório');
 assert.equal(e.valores.x_foto, valido.foto_base64);
 assert.equal(e.valores.x_responsavel_nome, undefined);
-assert.equal(fotos.length, nf, 'foto do jovem não vai para o Drive');
 const novo = { ...jovem, data_nascimento: '2012-05-01' };
 r = await postEjc(novo);
 assert.equal(r.status, 422);
@@ -197,37 +189,6 @@ nf = registros.length;
 await postEjc({ ...jovem, website: 'x' });
 assert.equal(registros.length, nf);
 console.log('ok  EJC: ficha do jovem, responsável e foto de menor');
-
-// ---------- foto trocada na ficha do casal, no Odoo ----------
-const b64 = (...b) => Buffer.from([...b, ...Array(12).fill(1)]).toString('base64');
-const JPG = b64(0xff, 0xd8, 0xff, 0xe0), PNG = b64(0x89, 0x50, 0x4e, 0x47);
-const avisar = (corpo) => fetch(base + '/api/foto_casal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
-casaisFoto.set(7, { id: 7, x_name: 'Zé & Cida', x_studio_foto: PNG });
-casaisFoto.set(8, { id: 8, x_name: 'Parada', x_studio_foto: JPG });
-casaisFoto.demora = 1;
-r = await avisar({ _id: 7, _model: 'x_casal' });
-assert.equal(r.status, 200);
-assert.match(casaisFoto.get(7).x_studio_url_foto, /thumbnail\?id=arquivo\d+&sz=w800$/);
-assert.equal(casaisFoto.get(7).x_studio_foto, false);
-assert.equal(casaisFoto.get(8).x_studio_foto, false, 'leva também a que estava parada');
-const enviada = fotos.filter((f) => f.meta?.name.includes('ze_cida')).at(-1).meta;
-assert.equal(enviada.mimeType, 'image/png');
-assert.match(enviada.name, /\.png$/);
-casaisFoto.get(7).x_studio_foto = Buffer.from('%PDF-1.4 nao e imagem').toString('base64');
-const linkAntes = casaisFoto.get(7).x_studio_url_foto;
-await avisar({ _id: 7 });
-assert.equal(casaisFoto.get(7).x_studio_foto, false);
-assert.equal(casaisFoto.get(7).x_studio_url_foto, linkAntes, 'arquivo que não é imagem não troca a foto');
-process.env.FALHAR_ODOO = '1';
-casaisFoto.get(7).x_studio_foto = JPG;
-assert.equal((await avisar({ _id: 7 })).status, 502);
-assert.equal(fotos.at(-1).acao, 'PATCH', 'falha no Odoo manda a foto para a lixeira');
-delete process.env.FALHAR_ODOO;
-assert.equal(casaisFoto.get(7).x_studio_foto, JPG, 'continua pendente');
-assert.equal((await fetch(base + '/api/foto_casal')).status, 200);
-assert.equal(casaisFoto.get(7).x_studio_foto, false, 'a rotina diária leva a que falhou');
-assert.equal((await avisar({ _id: 'x' })).status, 400);
-console.log('ok  foto do casal: Odoo → Drive, parada, inválida e falha');
 
 // ---------- Odoo ocupado (429) ----------
 process.env.RECUSAR = '2';

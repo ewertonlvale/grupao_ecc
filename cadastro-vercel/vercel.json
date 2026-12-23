@@ -1,4 +1,0 @@
-{
-  "functions": { "api/foto_casal.js": { "maxDuration": 60 } },
-  "crons": [{ "path": "/api/foto_casal", "schedule": "0 9 * * *" }]
-}

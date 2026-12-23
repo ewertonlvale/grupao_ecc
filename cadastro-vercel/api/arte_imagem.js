@@ -1,6 +1,6 @@
 // GET /api/arte_imagem?t=TOKEN&modelo=ID → imagem de fundo do modelo
 // GET /api/arte_imagem?t=TOKEN&modelo=ID&mascara=1|2 → máscara da vaga de foto
-// GET /api/arte_imagem?t=TOKEN&foto=ID   → foto do casal do encontrista (vinda do Drive)
+// GET /api/arte_imagem?t=TOKEN&foto=ID   → foto do casal do encontrista ou do jovem
 //
 // As imagens passam pelo servidor para ficarem no mesmo domínio da página:
 // assim o navegador deixa gerar o PNG final a partir delas.

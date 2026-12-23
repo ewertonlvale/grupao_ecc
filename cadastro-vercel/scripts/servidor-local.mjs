@@ -1,5 +1,5 @@
 // Servidor de desenvolvimento: serve public/ e as funções de api/
-// com Odoo e Google Drive SIMULADOS (nada sai da máquina).
+// com o Odoo SIMULADO (nada sai da máquina).
 //   node scripts/servidor-local.mjs   →   http://localhost:3000
 // Para usar o Odoo de verdade, rode com REAL=1 e as variáveis de ambiente.
 
@@ -10,9 +10,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
-export const casaisFoto = new Map();
 export const registros = [];
-export const fotos = [];
 
 // ---- Arte de aniversário: dados simulados ----
 // Tokens de teste: ARTE_TOKEN (2 aniversariantes, um com foto) e ARTE_TOKEN_UM (1, sem foto).
@@ -25,12 +23,12 @@ const JPEG_MINIMO = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0
 const lerOu = (caminho) => { try { return caminho ? readFileSync(caminho).toString('base64') : JPEG_MINIMO; } catch { return JPEG_MINIMO; } };
 const fundosArte = (process.env.ARTE_FUNDOS || '').split(',');
 const ENCONTRISTAS = [
-  { id: 11, x_name: 'João Batista', x_studio_tipo: 'MARIDO', x_studio_casal: [5, 'João Batista e Marcela'], x_studio_casal_foto: 'https://drive.google.com/thumbnail?id=FOTOJOAOMARCELA123&sz=w800', x_studio_company_id: [1, 'ECC Aparecida'], token: ARTE_TOKEN },
-  { id: 12, x_name: 'Marcela', x_studio_tipo: 'ESPOSA', x_studio_casal: [5, 'João Batista e Marcela'], x_studio_casal_foto: 'https://drive.google.com/thumbnail?id=FOTOJOAOMARCELA123&sz=w800', x_studio_company_id: [1, 'ECC Aparecida'] },
-  { id: 21, x_name: 'Bernardina (Dina)', x_studio_tipo: 'ESPOSA', x_studio_casal: [8, 'Adão e Bernardina'], x_studio_casal_foto: false, x_studio_company_id: [1, 'ECC Aparecida'], token: ARTE_TOKEN },
-  { id: 22, x_name: 'Adão', x_studio_tipo: 'MARIDO', x_studio_casal: [8, 'Adão e Bernardina'], x_studio_casal_foto: false, x_studio_company_id: [1, 'ECC Aparecida'] },
-  { id: 31, x_name: 'Nonato', x_studio_tipo: 'MARIDO', x_studio_casal: [9, 'Nonato e Adelaide'], x_studio_casal_foto: false, x_studio_company_id: [1, 'ECC Aparecida'], token: ARTE_TOKEN_UM },
-  { id: 32, x_name: 'Adelaide', x_studio_tipo: 'ESPOSA', x_studio_casal: [9, 'Nonato e Adelaide'], x_studio_casal_foto: false, x_studio_company_id: [1, 'ECC Aparecida'] }
+  { id: 11, x_name: 'João Batista', x_studio_tipo: 'MARIDO', x_studio_casal: [5, 'João Batista e Marcela'], x_studio_company_id: [1, 'ECC Aparecida'], token: ARTE_TOKEN },
+  { id: 12, x_name: 'Marcela', x_studio_tipo: 'ESPOSA', x_studio_casal: [5, 'João Batista e Marcela'], x_studio_company_id: [1, 'ECC Aparecida'] },
+  { id: 21, x_name: 'Bernardina (Dina)', x_studio_tipo: 'ESPOSA', x_studio_casal: [8, 'Adão e Bernardina'], x_studio_company_id: [1, 'ECC Aparecida'], token: ARTE_TOKEN },
+  { id: 22, x_name: 'Adão', x_studio_tipo: 'MARIDO', x_studio_casal: [8, 'Adão e Bernardina'], x_studio_company_id: [1, 'ECC Aparecida'] },
+  { id: 31, x_name: 'Nonato', x_studio_tipo: 'MARIDO', x_studio_casal: [9, 'Nonato e Adelaide'], x_studio_company_id: [1, 'ECC Aparecida'], token: ARTE_TOKEN_UM },
+  { id: 32, x_name: 'Adelaide', x_studio_tipo: 'ESPOSA', x_studio_casal: [9, 'Nonato e Adelaide'], x_studio_company_id: [1, 'ECC Aparecida'] }
 ];
 const PEDIDOS_EJC = [
   { id: 71, x_name: 'Ana (Aninha)', x_tem_foto: true, x_foto: JPEG_MINIMO, token: ARTE_TOKEN_EJC },
@@ -65,6 +63,11 @@ function simularArte(model, args, kwargs) {
     if (casal) return ENCONTRISTAS.filter((e) => casal[2].includes(e.x_studio_casal[0])).map(escolher);
     return [];
   }
+  if (model === 'x_casal') {
+    // só o casal 5 tem foto
+    const t = termo('id');
+    return [5].filter((n) => (Array.isArray(t[2]) ? t[2].includes(n) : t[2] === n)).map((n) => escolher({ id: n, x_studio_foto: lerOu(process.env.ARTE_FOTO) }));
+  }
   if (model === 'x_ejc_arte') {
     const tok = termo('x_token');
     const porId = termo('id');
@@ -87,8 +90,7 @@ function simularArte(model, args, kwargs) {
 
 if (!process.env.REAL) {
   Object.assign(process.env, {
-    ODOO_URL: 'https://odoo.simulado', ODOO_DATABASE: 'db', ODOO_UID: '6', ODOO_API_KEY: 'x',
-    GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', GOOGLE_REFRESH_TOKEN: 'r', DRIVE_PASTA_ID: 'pasta123'
+    ODOO_URL: 'https://odoo.simulado', ODOO_DATABASE: 'db', ODOO_UID: '6', ODOO_API_KEY: 'x'
   });
   const fetchReal = globalThis.fetch;
   globalThis.fetch = async (url, op = {}) => {
@@ -98,16 +100,6 @@ if (!process.env.REAL) {
       if (Number(process.env.RECUSAR) > 0) { process.env.RECUSAR = String(process.env.RECUSAR - 1); return resp({}, 429); }
       const [, , , model, method, args] = JSON.parse(op.body).params.args;
       if (process.env.FALHAR_ODOO && method === 'create') return resp({ error: { message: 'simulado', data: { message: 'Falha simulada' } } });
-      if (model === 'x_casal' && casaisFoto.size) {
-        if (method === 'search_read') {
-          const porId = args[0].find((t) => t[0] === 'id');
-          if (casaisFoto.demora > 0) { casaisFoto.demora--; return resp({ result: [] }); }
-          return resp({ result: [...casaisFoto.values()].filter((c) => c.x_studio_foto && (porId[1] === '=' ? c.id === porId[2] : c.id !== porId[2])) });
-        }
-        if (process.env.FALHAR_ODOO) return resp({ error: { message: 'simulado' } });
-        Object.assign(casaisFoto.get(args[0][0]), args[1]);
-        return resp({ result: true });
-      }
       if (method === 'fields_get') return resp({ result: { x_cor: { selection: ['Amarelo', 'Azul', 'Verde', 'Vermelho', 'Laranja', 'Rosa', 'Roxo'].map((c) => [c, c]) } } });
       if (method === 'search_read') {
         consultasOdoo.push({ model, dominio: args[0] });
@@ -122,21 +114,6 @@ if (!process.env.REAL) {
         return resp({ result: nomes.map((n, i) => ({ id: i + 1, x_name: n, display_name: n })) });
       }
       if (method === 'create') { registros.push({ model, valores: args[0] }); return resp({ result: 100 + registros.length }); }
-    }
-    if (u === 'https://oauth2.googleapis.com/token') return resp({ access_token: 'tok', expires_in: 3600 });
-    if (u.startsWith('https://www.googleapis.com/upload/drive')) {
-      const corpo = Buffer.isBuffer(op.body) ? op.body : Buffer.from(op.body);
-      const meta = JSON.parse(corpo.toString('latin1').split('\r\n\r\n')[1].split('\r\n')[0]);
-      fotos.push({ meta, bytes: corpo.length });
-      return resp({ id: 'arquivo' + fotos.length, size: String(corpo.length) });
-    }
-    if (u.startsWith('https://www.googleapis.com/drive/v3/files/') && u.includes('alt=media')) {
-      fotos.push({ acao: 'download', url: u });
-      return new Response(Buffer.from(lerOu(process.env.ARTE_FOTO), 'base64'), { status: 200, headers: { 'Content-Type': 'image/jpeg' } });
-    }
-    if (u.startsWith('https://www.googleapis.com/drive/v3/files/')) {
-      fotos.push({ acao: op.method, url: u, body: op.body });
-      return resp({});
     }
     return fetchReal(url, op);
   };

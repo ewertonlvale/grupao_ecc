@@ -112,7 +112,7 @@ export function nomeCasal(d) {
 }
 
 /** Monta o registro com os mesmos campos x_studio_* que o Apps Script grava. */
-export function montarRegistro(d, urlFoto) {
+export function montarRegistro(d, fotoBase64) {
   const r = { x_name: nomeCasal(d) };
 
   for (const p of ['marido', 'esposa']) {
@@ -143,7 +143,7 @@ export function montarRegistro(d, urlFoto) {
   if (d.temario) r.x_studio_temario = d.temario;
   if (d.habilidades.length) r.x_studio_habilidades = [[6, 0, d.habilidades]];
   if (d.atuacao_pastoral.length) r.x_studio_atuacao_pastoral = [[6, 0, d.atuacao_pastoral]];
-  if (urlFoto) r.x_studio_url_foto = urlFoto;
+  if (fotoBase64) r.x_studio_foto = fotoBase64;
 
   return r;
 }
