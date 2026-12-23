@@ -290,7 +290,7 @@ if len(achado) == 1:
     };
     await item(A.ficha, 'Fichas Cadastrais', gJ, 2);
     await item(A.exercicio, 'Exercícios', gE, 0); await item(A.palestrantes, 'Palestrantes', gE, 3); await item(A.calendario, 'Calendário', gE, 4);
-    await item(A.lancamento, 'Lançamentos', gF, 1); await item(A.exercicio, 'Exercícios', gF, 2); await item(A.analise, 'Análise', gF, 3); await item(A.resultado, 'Resultado por evento', gF, 4); await item(A.caixa, 'Caixas', gF, 5); await item(A.categoria, 'Categorias', gF, 6);
+    await item(A.lancamento, 'Lançamentos', gF, 1); await item(A.exercicio, 'Exercícios', gF, 2); await item(A.analise, 'Análise', gF, 3); await item(A.resultado, 'Resultado por evento', gF, 4); /* sem menu Caixas: ficam na tela do Exercício (Ewerton, 23/12/2026) */ await item(A.categoria, 'Categorias', gF, 6);
     await item(A.palestra, 'Palestras', gC, 2, [27, 4]);
     return (await ck('ir.ui.menu', 'search_count', [[['id', 'child_of', 201]]]));
   };
