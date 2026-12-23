@@ -4,6 +4,7 @@ import { texto, bool, dataIso, telefone, ids, validarFoto } from './ficha.js';
 export const MODELOS_EJC = { FICHA: 'x_ejc_ficha', HABILIDADES: 'x_ejc_habilidade' };
 
 // O cadastro de pastorais (x_pastoral) é um só no Odoo, separado pela empresa.
+const NENHUMA = 'nenhuma';
 export const EMPRESA_EJC = Number(process.env.ODOO_EMPRESA_EJC) || 10;
 
 /** Data de hoje em Teresina (UTC-3), "AAAA-MM-DD". */
@@ -25,7 +26,7 @@ export function validarJovem(body) {
     data_nascimento: dataIso(body.data_nascimento),
     telefone: telefone(body.telefone), mae_telefone: telefone(body.mae_telefone), pai_telefone: telefone(body.pai_telefone),
     batizado: bool(body.batizado), eucaristia: bool(body.eucaristia), crismado: bool(body.crismado), pais_ecc: bool(body.pais_ecc), cor: texto(body.cor, 20),
-    habilidades: ids(body.habilidades), pastorais: ids(body.pastorais), comunidade: parseInt(body.comunidade, 10)
+    habilidades: ids(body.habilidades), pastorais: ids(body.pastorais), comunidade: body.comunidade === NENHUMA ? 0 : parseInt(body.comunidade, 10)
   };
   if (!d.nome) erros.push('Nome completo é obrigatório.');
   if (!d.nome_usual) erros.push('Diga como gosta de ser chamado(a).');
@@ -36,7 +37,11 @@ export function validarJovem(body) {
   if (!d.rua) erros.push('Rua é obrigatória.');
   if (!d.numero) erros.push('Número é obrigatório.');
   if (!d.bairro) erros.push('Bairro é obrigatório.');
-  if (!Number.isInteger(d.comunidade) || d.comunidade <= 0) erros.push('Comunidade é obrigatória.');
+  if (!Number.isInteger(d.comunidade) || d.comunidade < 0) erros.push('Comunidade é obrigatória.');
+  // "Nenhuma" conta como resposta e chega vazia ao Odoo.
+  const respondeu = (v) => Array.isArray(v) && (v.includes(NENHUMA) || ids(v).length > 0);
+  if (!respondeu(body.habilidades)) erros.push('Marque suas habilidades ou "Nenhuma opção".');
+  if (!respondeu(body.pastorais)) erros.push('Marque suas pastorais ou "Nenhuma pastoral".');
 
   const n = parseInt(String(body.encontro_numero ?? '').replace(/\D/g, ''), 10);
   d.encontro_numero = n > 0 && n < 1000 ? n : 0;

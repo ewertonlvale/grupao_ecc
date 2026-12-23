@@ -169,7 +169,7 @@
 
     var extra = !primeiro && CFG.validar ? CFG.validar(sec, AJUDA) : '';
     if (extra) {
-      mostrarErroGeral(extra);
+      if (extra !== true) mostrarErroGeral(extra); // true: o formulário já mostrou o aviso no lugar
       return false;
     }
 
