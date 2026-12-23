@@ -1,5 +1,5 @@
-// Perfil "Tios Apoio" do EJC (decisão do Ewerton, 23/12/2026): só ele e o Administrador consultam os tios e os colocam nos encontros.
-// Os outros perfis veem o nome dos tios no encontro, sem telefone, endereço nem ficha.
+// Perfil "Tios Apoio" do EJC (decisão do Ewerton, 23/12/2026): só ele consulta os tios e os coloca nos encontros.
+// Os outros perfis, inclusive o Administrador do EJC, veem o nome dos tios no encontro, sem telefone, endereço nem ficha.
 // Ordem: por último, depois de perfisEJC e das telas (rodar de novo se elas forem refeitas). Pode ser repetido.
 window.tiosApoio = async (ck) => {
   const log = [], um = (x) => (Array.isArray(x) ? x[0] : x), all = { context: { active_test: false } };
@@ -17,7 +17,7 @@ window.tiosApoio = async (ck) => {
     log.push('grupo ' + T);
   }
   await ck('res.groups', 'write', [[T], { comment: 'Consulta + dados dos tios (telefone, endereço, encontro) e inclusão dos tios nos encontros do EJC.' }]);
-  await ck('res.groups', 'write', [[ADMIN], { implied_ids: [[4, T]] }]);
+  await ck('res.groups', 'write', [[ADMIN], { implied_ids: [[3, T]], comment: 'Consulta, Pós, Montagem e Finanças, mais usuários, habilidades, exclusões e reabertura de exercício fechado. Não inclui Tios Apoio.' }]);
   await ck('res.groups', 'write', [[CONSULTA], { comment: 'Vê os dados do EJC da sua paróquia, inclusive o financeiro, sem alterar. Dos tios, vê só o nome nos encontros.' }]);
   const SIM = 'studio_customization.grupo_ejc_tios,base.group_system', NAO = '!studio_customization.grupo_ejc_tios,!base.group_system';
 
@@ -29,7 +29,7 @@ window.tiosApoio = async (ck) => {
     const v = { name: `ejc_tios_${m}`, model_id: mid[m], group_id: T, perm_read: p[0], perm_write: p[1], perm_create: p[2], perm_unlink: p[3] }, id = await busca('ir.model.access', [['model_id', '=', mid[m]], ['group_id', '=', T]]);
     if (id) await ck('ir.model.access', 'write', [[id], v]); else await ck('ir.model.access', 'create', [v]);
   }
-  // Montagem mexe nos jovens; Tios Apoio, nos tios; quem tem os dois (ou o Administrador), em ambos
+  // Montagem mexe nos jovens; Tios Apoio, nos tios; quem tem os dois, em ambos
   const regra = async (name, m, domain_force, g, so_ler) => { const v = { name, model_id: mid[m], domain_force, groups: [[6, 0, [g]]], perm_read: so_ler, perm_write: !so_ler, perm_create: !so_ler, perm_unlink: !so_ler }, id = await busca('ir.rule', [['name', '=', name]]); if (id) await ck('ir.rule', 'write', [[id], v]); else { await ck('ir.rule', 'create', [v]); log.push('regra ' + name); } };
   for (const m of ['x_ejc_participacao', 'x_ejc_vigilia']) {
     await regra(`EJC: consulta (${m})`, m, "[(1, '=', 1)]", CONSULTA, true);
@@ -97,6 +97,6 @@ action = {
   const perfis = await busca('ir.model.fields', [['model', '=', 'x_usuario_paroquia'], ['name', '=', 'x_studio_perfis']]);
   await ck('ir.model.fields', 'write', [[perfis], { domain: `[('id', 'in', [19, 20, 21, 22, 23, 24, ${TODOS.join(', ')}])]` }]);
   const [tu] = await ck('ir.ui.view', 'search_read', [[['name', '=', 'ejc.x_usuario_paroquia.form']]], { fields: ['arch_db'] });
-  await ck('ir.ui.view', 'write', [[tu.id], { arch_base: tu.arch_db.replace(/domain="\[\('id', 'in', \[[^\]]*\]\)\]"/, `domain="[('id', 'in', [${TODOS.join(', ')}])]"`).replace('Pós, Montagem e Finanças já incluem', 'Pós, Montagem, Finanças e Tios Apoio já incluem') }]);
+  await ck('ir.ui.view', 'write', [[tu.id], { arch_base: tu.arch_db.replace(/domain="\[\('id', 'in', \[[^\]]*\]\)\]"/, `domain="[('id', 'in', [${TODOS.join(', ')}])]"`).replace('Pós, Montagem e Finanças já incluem', 'Pós, Montagem, Finanças e Tios Apoio já incluem').replace(/Administrador inclui todos\./, 'Administrador inclui todos, menos Tios Apoio.') }]);
   return { log, T };
 };
