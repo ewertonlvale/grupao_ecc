@@ -64,6 +64,7 @@ export function validarJovem(body) {
 
   const foto = validarFoto(body.foto_base64);
   if (foto.erro) erros.push(foto.erro);
+  else if (!foto.base64) erros.push('A foto é obrigatória.'); // decisão do Ewerton, 24/12/2026
   return erros.length ? { erros } : { erros, dados: d, fotoBase64: foto.base64 || '' };
 }
 

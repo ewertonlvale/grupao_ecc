@@ -419,6 +419,7 @@
       .then(function (dataUrl) {
         var kb = Math.round(dataUrl.length * 0.75 / 1024);
         definirFoto(dataUrl, 'Foto pronta (' + kb + ' KB). Ela será enviada junto com a ficha.');
+        esconderErroGeral();
         salvarRascunho();
       })
       .catch(function () {
@@ -454,7 +455,7 @@
     return s.join(', ') || 'Nenhum marcado';
   }
 
-  var AJUDA = { textoDe: textoDe, marcados: marcados, simNao: simNao, dataParaIso: dataParaIso, form: form };
+  var AJUDA = { textoDe: textoDe, marcados: marcados, simNao: simNao, dataParaIso: dataParaIso, form: form, temFoto: function () { return Boolean(fotoDataUrl); } };
 
   function montarResumo() {
     var sel = form.elements.comunidade;

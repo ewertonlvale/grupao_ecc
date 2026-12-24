@@ -81,7 +81,7 @@
     rascunho: 'ejc_ficha_rascunho_v1',
     opcoes: '/api/opcoes_ejc',
     cadastro: '/api/cadastro_ejc',
-    semFoto: 'Sem foto. Você pode enviar sem ela.',
+    semFoto: 'Falta a foto. Volte e escolha uma.',
     fotoAlt: 'Sua foto',
 
     aoCarregar: function (d) {
@@ -112,6 +112,7 @@
 
     validar: function (sec, h) {
       if (sec.dataset.etapa === 'familia' && menor(h) && !temContato(h)) return 'Preencha o nome e o celular da mãe, do pai ou de outro responsável.';
+      if (sec.dataset.etapa === 'foto' && !h.temFoto()) return 'Tire uma foto ou escolha uma da galeria para continuar.';
       if (sec.dataset.etapa === 'ejc' && !/^0*[1-9]\d{0,2}\D?$/.test(h.textoDe('encontro_numero'))) return 'Informe só o número do encontro, por exemplo 14.';
       if (sec.dataset.etapa === 'ejc') {
         var primeiro = null;

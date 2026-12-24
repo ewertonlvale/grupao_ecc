@@ -172,6 +172,7 @@ assert.equal(r.status, 200);
 assert.deepEqual([registros.at(-1).valores.x_comunidade, registros.at(-1).valores.x_habilidades, registros.at(-1).valores.x_pastorais], [false, undefined, undefined]);
 assert.equal((await (await postEjc({ ...jovem, comunidade: '', habilidades: [], pastorais: undefined })).json()).erros.length, 3, 'sem resposta não passa');
 assert.equal((await postEjc({ ...jovem, encontro_numero: '' })).status, 422, 'encontro é obrigatório');
+assert.deepEqual((await (await postEjc({ ...jovem, foto_base64: '' })).json()).erros, ['A foto é obrigatória.']);
 assert.equal(e.valores.x_foto, valido.foto_base64);
 assert.equal(e.valores.x_responsavel_nome, false);
 const novo = { ...jovem, data_nascimento: '2012-05-01' };
